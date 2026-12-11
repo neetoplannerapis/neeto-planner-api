@@ -1,0 +1,6 @@
+.claude/
+.cursor/
+.husky/
+.neetoci/
+.env*
+AGENTS.md

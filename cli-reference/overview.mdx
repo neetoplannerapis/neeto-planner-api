@@ -1,0 +1,88 @@
+---
+title: "Commands overview"
+description: "Every neetoplanner command grouped by resource, with links to the full reference."
+---
+
+## Global flags
+
+These flags work on every command and are left out of the per-command flag tables below. See [Output formats](/cli/output-formats) for details.
+
+| Flag | Description |
+| --- | --- |
+| `--json` | Output as JSON |
+| `--quiet` | Output raw data only (no envelope) |
+| `--toon` | Output in TOON format (token-optimized for AI agents) |
+| `--subdomain` | Override saved subdomain |
+
+### doctor
+
+Check CLI health and connectivity
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner doctor`](/cli-reference/utility) | Check CLI health and connectivity |
+
+### login
+
+Authenticate to NeetoPlanner via browser
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner login`](/cli-reference/utility) | Authenticate to NeetoPlanner via browser |
+
+### logout
+
+Sign out and clear saved credentials
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner logout`](/cli-reference/utility) | Sign out and clear saved credentials |
+
+### setup
+
+Set up NeetoPlanner for AI coding assistants
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner setup claude`](/cli-reference/utility) | Register NeetoPlanner plugin with Claude Code |
+| [`neetoplanner setup codex`](/cli-reference/utility) | Add NeetoPlanner instructions for OpenAI Codex |
+| [`neetoplanner setup copilot`](/cli-reference/utility) | Add NeetoPlanner instructions for GitHub Copilot |
+| [`neetoplanner setup cursor`](/cli-reference/utility) | Write NeetoPlanner rules for Cursor IDE |
+| [`neetoplanner setup gemini`](/cli-reference/utility) | Add NeetoPlanner instructions for Gemini CLI |
+| [`neetoplanner setup windsurf`](/cli-reference/utility) | Write NeetoPlanner rules for Windsurf IDE |
+
+### team-members
+
+Manage team members
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner team-members create`](/cli-reference/team-members) | Invite team members |
+| [`neetoplanner team-members delete`](/cli-reference/team-members) | Remove a team member |
+| [`neetoplanner team-members list`](/cli-reference/team-members) | List team members |
+| [`neetoplanner team-members show`](/cli-reference/team-members) | Show a team member |
+| [`neetoplanner team-members update`](/cli-reference/team-members) | Update a team member |
+
+### update
+
+Update the CLI to the latest version
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner update`](/cli-reference/utility) | Update the CLI to the latest version |
+
+### version
+
+Print the CLI version
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner version`](/cli-reference/utility) | Print the CLI version |
+
+### whoami
+
+Show current authenticated user(s)
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner whoami`](/cli-reference/utility) | Show current authenticated user(s) |
