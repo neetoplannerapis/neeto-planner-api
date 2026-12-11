@@ -3,9 +3,9 @@ title: "Authentication"
 description: "Sign in to a workspace, work with several at once, and see where credentials live."
 ---
 
-The CLI signs in through the browser. There is no API key to generate or paste,
-and the credential it stores is a session tied to your own account, so every
-command runs with your permissions.
+The CLI signs you in through the browser. There is no API key to generate or
+paste, and the CLI does not accept one. The credential it stores is a session
+tied to your own account, so every command runs with your permissions.
 
 ## Sign in
 
@@ -13,19 +13,28 @@ command runs with your permissions.
 neetoplanner login --subdomain acme
 ```
 
-Leave `--subdomain` off and the CLI prompts for it. The subdomain is the part of
-your workspace URL before `neetoplanner.com`, so `acme` for
-`acme.neetoplanner.com`. See [Workspace subdomain](/getting-started/workspace-subdomain).
+The subdomain is the part of your workspace URL before `neetoplanner.com`, so
+`acme` for `acme.neetoplanner.com`. See
+[Workspace subdomain](/getting-started/workspace-subdomain). Leave
+`--subdomain` off and the CLI asks for it:
 
-The command opens your browser, prints the URL in case it does not open, and
-waits up to two minutes for you to finish signing in:
+```
+Enter your NeetoPlanner subdomain (e.g., 'acme' for acme.neetoplanner.com):
+```
+
+The CLI opens your browser and prints the URL in case the browser does not
+open. Sign in to NeetoPlanner if asked, then select **Authorize NeetoPlanner
+CLI**. Only approve a request you started from your own terminal.
 
 ```
 Opening browser for authentication...
 If the browser doesn't open, visit: https://acme.neetoplanner.com/api/cli/v1/login?token=...
-Waiting for authentication... done!
+Waiting for authentication..... done!
 Authenticated as oliver@example.com on acme.neetoplanner.com.
 ```
+
+The login link expires after five minutes, and the CLI stops waiting after five
+minutes. Run `login` again if either runs out.
 
 Confirm it worked:
 
@@ -36,11 +45,16 @@ neetoplanner doctor
 ```
 ✓ Authentication: authenticated as oliver@example.com on acme.neetoplanner.com
 ✓ API connection: https://acme.neetoplanner.com (responding in 214ms)
-✓ CLI version: 1.0.4
+✓ CLI version: 0.4.6
 ```
 
-`doctor` runs each check independently, so a failing credential still tells you
-whether the API is reachable.
+## How long a session lasts
+
+A session lasts 30 days from the moment you authorize it. After that, commands
+fail with `API error (401)`. Run `neetoplanner login` for the same workspace to
+start a new session. It replaces the saved one.
+
+A session also stops working if your account in the workspace is deactivated.
 
 ## Several workspaces at once
 
@@ -55,10 +69,12 @@ signed in:
 | Two or more | `--subdomain <name>` is required, including on `doctor`. The error lists every signed-in subdomain. |
 
 ```bash
-neetoplanner team-members list --subdomain acme
+neetoplanner projects list --subdomain acme
 ```
 
-`--subdomain` is a global flag, so it works on every command.
+`--subdomain` is a global flag, so it works on every command. The default
+project you save with `config set default-project` is also kept per workspace.
+See [config](/cli-reference/config).
 
 ## Check who you are
 
@@ -66,14 +82,14 @@ neetoplanner team-members list --subdomain acme
 neetoplanner whoami
 ```
 
-With one workspace signed in it names it as the default:
+With one workspace signed in, it names it as the default:
 
 ```
 Authenticated as oliver@example.com on acme.neetoplanner.com (default).
 ```
 
-With several, it lists them all. `neetoplanner whoami --subdomain acme` shows just
-one.
+With several, it lists them all. `neetoplanner whoami --subdomain acme` shows
+just one.
 
 ## Sign out
 
@@ -81,9 +97,13 @@ one.
 neetoplanner logout --subdomain acme
 ```
 
-With exactly one workspace signed in, `neetoplanner logout` on its own removes it.
-With several it refuses and asks you to choose, so nothing is dropped by
+With exactly one workspace signed in, `neetoplanner logout` on its own removes
+it. With several it refuses and asks you to choose, so nothing is dropped by
 accident. `neetoplanner logout --all` removes every entry.
+
+`logout` deletes the session from this machine. It does not contact
+NeetoPlanner, so a copy of the session token made elsewhere keeps working until
+the session expires.
 
 ## Where credentials are stored
 
@@ -93,7 +113,9 @@ Credentials for every signed-in workspace live together in a single file:
 ~/.config/neetoplanner/auth.json
 ```
 
-Each entry holds the subdomain, your email and a session token.
+On Windows, `~` is your user profile folder, `%USERPROFILE%`. Each entry holds
+the subdomain, your email and a session token. On macOS and Linux, the CLI
+creates the file so that only your user can read it.
 
 <Warning>
   A session token acts as you. Treat the file like a password store, keep it out
@@ -101,20 +123,47 @@ Each entry holds the subdomain, your email and a session token.
   handing over.
 </Warning>
 
+The same folder holds the CLI's other state:
+
+| File or folder | Contents |
+| --- | --- |
+| `defaults.json` | The default project saved for each workspace. |
+| `version-check.json` | The latest released version, cached for 24 hours. |
+| `completions/` | Shell completion scripts for zsh, bash and PowerShell. |
+| `claude-plugin/` | The Claude Code plugin written by `neetoplanner setup claude`. |
+
+## Environment variables
+
+| Variable | Effect |
+| --- | --- |
+| `NEETOPLANNER_BASE_URL` | Sends every request to another server. See [Pointing the CLI at another server](#pointing-the-cli-at-another-server). |
+| `NEETOPLANNER_PROJECT` | The project SID that section and task commands use when you do not pass `--project`. See [config](/cli-reference/config). |
+| `NEETO_SKIP_VERSION_CHECK` | Any value skips the [new version check](/cli/installation#commands-stop-when-a-newer-version-is-out). |
+| `NEETOPLANNER_INSTALL_DIR` | Read by the install scripts, not by the CLI. See [Installation](/cli/installation#where-the-install-scripts-put-the-binary). |
+
 ## Pointing the CLI at another server
 
-Set `NEETOPLANNER_BASE_URL` to reach a staging or local server instead of
-`https://<subdomain>.neetoplanner.com`:
+By default every command, including `login`, uses
+`https://<subdomain>.neetoplanner.com`. Set `NEETOPLANNER_BASE_URL` to reach a
+staging or local server instead:
 
 ```bash
-export NEETOPLANNER_BASE_URL=http://acme.lvh.me:8980
+export NEETOPLANNER_BASE_URL=http://acme.lvh.me:8830
 neetoplanner login --subdomain acme
 ```
+
+The URL must use `https`. Plain `http` is accepted only for `localhost`,
+`127.0.0.1`, `::1`, `lvh.me` and their subdomains. Any other value is ignored,
+with a message, and the CLI uses the default server.
+
+While the variable is set, the CLI prints a warning to standard error, because
+every request, including your saved session token, goes to that server. Only
+point it at a server you trust.
 
 ## How this differs from the API and MCP
 
 | Interface | Credential | Scope |
 | --- | --- | --- |
 | [REST API](/getting-started/authentication) | API key in the `X-Api-Key` header | The whole workspace |
-| CLI | Browser sign in, stored per workspace | The signed-in user |
+| CLI | Browser sign-in, stored per workspace | The signed-in user |
 | [MCP](/mcp/authentication) | OAuth, or an API key | The approving user, or the whole workspace |

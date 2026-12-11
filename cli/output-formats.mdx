@@ -3,12 +3,12 @@ title: "Output formats"
 description: "Pretty tables, the JSON envelope, quiet mode and TOON."
 ---
 
-The CLI picks a format from where its output is going, and four global flags
+The CLI picks a format from where its output is going, and three global flags
 override that choice. They work on every command.
 
 | Flag | Output |
 | --- | --- |
-| none | Pretty tables and key-value blocks on a terminal, the JSON envelope when piped. |
+| none | Pretty tables and key-value blocks on a terminal, the JSON envelope when piped or redirected. |
 | `--json` | The JSON envelope, even on a terminal. |
 | `--quiet` | The payload only, with no envelope. |
 | `--toon` | TOON, a compact encoding for feeding results to an AI assistant. |
@@ -23,91 +23,234 @@ blocks, and list commands print a pagination summary and breadcrumbs to related
 commands underneath.
 
 ```bash
-neetoplanner team-members list
+neetoplanner tasks list --project k4w9x2p
+```
+
+```
+NAME                      COMPLETED   DUEDATE      HANDLE   TAGS
+───────────────────────   ─────────   ──────────   ──────   ─────────
+Update the pricing page   No          2026-12-18   42       marketing
+Fix the signup link       No          -            43       -
+
+Page 1 of 1 (2 total records)
+
+  List projects: neetoplanner projects ls
+  List sections: neetoplanner sections ls --project k4w9x2p
+  Show section: neetoplanner sections show <sid> --project k4w9x2p
 ```
 
 <Note>
-  Tables show at most seven columns, chosen from the fields the API returned and
-  trimmed to your terminal width. Which columns appear is therefore not stable
-  across resources or terminals. Use `--json` for anything you intend to parse,
-  which is the format every sample in the [command reference](/cli-reference/overview)
-  uses.
+  Tables show at most seven columns and trim them to your terminal width.
+  Fields that hold nested data, such as a task's `section` and `assigned_to`,
+  are left out of the table. Use `--verbose` to see them, and use `--json` for
+  anything you intend to parse.
 </Note>
+
+## Verbose
+
+`--verbose` prints every field of every record as a key-value block instead of
+a table, with nested objects indented underneath. Except on the four commands
+described below, it changes pretty output only.
+
+```bash
+neetoplanner tasks list --project k4w9x2p --verbose
+```
+
+```
+  NAME       Update the pricing page
+  COMPLETED  No
+  DUEDATE    2026-12-18
+  HANDLE     42
+  TAGS       marketing
+  ASSIGNED TO
+    [
+      {
+        "member": {
+          "email": "oliver@example.com",
+          "name": "Oliver Smith"
+        }
+      }
+    ]
+  SECTION
+    SID          c4estsm
+    NAME         Backlog
+    URL          https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/c4estsm
+    ARCHIVED AT  -
+    TRASHED AT   -
+
+  NAME         Fix the signup link
+  COMPLETED    No
+  DUEDATE      -
+  HANDLE       43
+  ASSIGNED TO  -
+  TAGS         -
+  SECTION
+    SID          pzhcex4
+    NAME         In progress
+    URL          https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/pzhcex4
+    ARCHIVED AT  -
+    TRASHED AT   -
+
+Page 1 of 1 (2 total records)
+
+  List projects: neetoplanner projects ls
+  List sections: neetoplanner sections ls --project k4w9x2p
+  Show section: neetoplanner sections show <sid> --project k4w9x2p
+
+  ORGANIZATION
+    ID    5d1c2a7e-3f0b-4c8e-9a61-2b7d4e9f0c13
+    NAME  Acme
+  PROJECT
+    SID             k4w9x2p
+    NAME            Website redesign
+    MEMBERS COUNT   4
+    SECTIONS COUNT  2
+    IS TEMPLATE     No
+    IS TRASHED      No
+    IS ARCHIVED     No
+```
+
+On `projects list`, `sections list`, `sections show` and `tasks list`, `-v` is
+short for `--verbose`, and the flag also prints the response's `metadata` block
+after the records: the workspace, and the project for section and task
+commands. That block is printed in the same format as the records, so leave
+`--verbose` off when a script parses the output.
 
 ## JSON envelope
 
 Used automatically when output is piped or redirected, and forced with `--json`.
 The payload is wrapped in an envelope:
 
+```bash
+neetoplanner sections list --project k4w9x2p --json
+```
+
 ```json
 {
   "data": [
     {
-      "id": "13c02be6-8bd4-4dda-b9e6-07df53feb8a4",
-      "email": "oliver@example.com",
-      "first_name": "Oliver",
-      "last_name": "Smith",
-      "time_zone": "Asia/Kolkata",
-      "profile_image_url": null,
-      "active": true,
-      "organization_role": "Admin"
+      "sid": "c4estsm",
+      "name": "Backlog",
+      "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/c4estsm",
+      "archived_at": null,
+      "trashed_at": null,
+      "completed_tasks": 0
+    },
+    {
+      "sid": "pzhcex4",
+      "name": "In progress",
+      "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/pzhcex4",
+      "archived_at": null,
+      "trashed_at": null,
+      "completed_tasks": 2
     }
   ],
   "breadcrumbs": [
     {
-      "label": "Show",
-      "command": "neetoplanner team-members show <id>"
+      "label": "List projects",
+      "command": "neetoplanner projects ls"
     }
   ],
   "pagination": {
-    "current_page_number": 1,
+    "total_records": 2,
     "total_pages": 1,
-    "total_records": 1,
+    "current_page_number": 1,
     "page_size": 30
   }
 }
 ```
 
-`data` holds the resource body. `breadcrumbs` is omitted when there are none,
-and `pagination` appears only on list commands.
+| Key | Contents |
+| --- | --- |
+| `data` | For list commands, the array of records. For `sections show`, `sections create`, `tasks create` and `tasks update`, the whole API response, including its `metadata` block. |
+| `breadcrumbs` | Related commands to run next. Omitted when there are none. |
+| `pagination` | Present only on list commands. |
+
+So a new task's handle is at `.data.handle`:
+
+```bash
+neetoplanner tasks create "Write the release notes" --section c4estsm --json | jq -r '.data.handle'
+```
+
+JSON output escapes `<`, `>` and `&` inside strings, so a breadcrumb such as
+`sections show <sid>` reads `sections show \u003csid\u003e` in the raw output.
+`jq` and other JSON parsers turn them back into the original characters.
 
 ## Quiet
 
-`--quiet` drops the envelope and prints the payload alone, which is what you
-want inside a script:
+`--quiet` drops the envelope and prints the payload alone, as compact JSON. For
+list commands that is the array of records, without pagination:
 
 ```bash
-neetoplanner team-members list --quiet | jq -r '.[].id'
+neetoplanner tasks list --project k4w9x2p --pending --quiet | jq -r '.[].handle'
 ```
 
-For commands that create or update a record it prints just the identifier, and
-for `delete` it prints `success`. That makes a new record's id easy to capture:
+Create commands print just an identifier, which makes it easy to capture:
+
+| Command | `--quiet` prints |
+| --- | --- |
+| `sections create` | The new section's SID |
+| `tasks create` | The new task's `id`, a UUID |
+| `tasks update` | The whole API response, as compact JSON |
+| `login`, `logout` and `whoami` | `success` |
 
 ```bash
-id=$(neetoplanner team-members create --emails oliver@example.com --role Standard --quiet)
+section=$(neetoplanner sections create "Review" --project k4w9x2p --quiet)
+neetoplanner tasks create "Check the launch copy" --project k4w9x2p --section "$section"
 ```
+
+<Warning>
+  `tasks update` takes the task's `handle`, not the `id` that `tasks create --quiet`
+  prints. To capture the handle of a new task, use `--json` and read
+  `.data.handle`, as shown in [JSON envelope](#json-envelope).
+</Warning>
 
 ## TOON
 
 `--toon` emits TOON, which carries the same data as JSON with the repeated keys
 factored out. It is meant for handing results to an AI assistant, where it costs
-noticeably fewer tokens than the equivalent JSON.
+fewer tokens than the equivalent JSON.
 
 ```bash
-neetoplanner team-members list --toon
+neetoplanner projects list --toon
+```
+
+```
+data[2]{is_archived,is_template,is_trashed,members_count,name,sections_count,sid}:
+  false,false,false,4,Website redesign,2,k4w9x2p
+  false,false,false,3,Mobile app,4,q7w4n8d
+pagination:
+  current_page_number: 1
+  page_size: 30
+  total_pages: 1
+  total_records: 2
 ```
 
 Read it as the JSON it stands for: a header names the fields once, and each
-following line is one record's values in that order.
+following line is one record's values in that order. Records with nested data,
+such as tasks, are written as indented blocks instead. TOON output has `data`
+and, on list commands, `pagination`. It has no breadcrumbs.
 
 ## Pagination
 
-List commands take `--page` (1-indexed, default `1`) and `--page-size`
-(maximum `100`). The envelope's `pagination` block reports
-`current_page_number`, `total_pages`, `total_records` and `page_size`, so a
-script can walk every page by incrementing `--page` until it reaches
-`total_pages`.
+List commands take `--page` and `--page-size`. Pages start at `1`. A page holds
+at most 100 records, and the CLI lowers a larger `--page-size` to `100`. Leave
+both flags off and the server returns the first page of 30 records.
+
+The envelope's `pagination` block reports `current_page_number`, `total_pages`,
+`total_records` and `page_size`, so a script can walk every page by
+incrementing `--page` until it reaches `total_pages`:
 
 ```bash
-neetoplanner team-members list --page 2 --page-size 50
+page=1
+while :; do
+  out=$(neetoplanner tasks list --project k4w9x2p --page "$page" --page-size 100 --json) || exit 1
+  echo "$out" | jq -c '.data[]'
+  total=$(echo "$out" | jq '.pagination.total_pages')
+  [ "$total" -le "$page" ] && break
+  page=$((page + 1))
+done > tasks.jsonl
 ```
+
+`--quiet` drops the `pagination` block, so use `--json` or `--toon` when a
+script needs it.

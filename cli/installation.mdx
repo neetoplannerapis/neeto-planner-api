@@ -13,44 +13,62 @@ brew install neetozone/tap/neetoplanner
 ```
 
 ```bash Linux
-curl -fsSL https://neetoplanner.com/cli/install.sh | sh
+curl -fsSL https://neeto-downloads.s3.amazonaws.com/cli/NeetoPlanner/latest/install.sh | sh
 ```
 
 ```powershell Windows
-irm https://neetoplanner.com/cli/install.ps1 | iex
+irm https://neeto-downloads.s3.amazonaws.com/cli/NeetoPlanner/latest/install.ps1 | iex
 ```
 </CodeGroup>
 
 `neetozone/tap` is not an official Homebrew tap, so Homebrew asks you to trust
-it before it will load the formula.
+it before it will load the formula. The Homebrew formula also works on Linux,
+with the same two commands.
 
-The shell and Windows installers download the latest release for your
-architecture (`amd64` or `arm64`), extract it, and add `neetoplanner` to your
-`PATH`.
+The install scripts download the latest release for your architecture, `amd64`
+or `arm64`, and check it against the published SHA-256 checksums before they
+install anything. A download that does not match stops the install.
+
+## Where the install scripts put the binary
+
+| Script | Installs to | `PATH` |
+| --- | --- | --- |
+| `install.sh` (macOS, Linux) | `/usr/local/bin` | Not changed. The script prints a note if the directory is not on your `PATH`. |
+| `install.ps1` and `install.cmd` (Windows) | `%LOCALAPPDATA%\Programs\neetoplanner` | Added to your user `PATH`. Open a new terminal to pick it up. |
+
+`install.sh` asks for `sudo` when it cannot write to `/usr/local/bin`. To install
+without `sudo`, set `NEETOPLANNER_INSTALL_DIR` to a directory you own:
+
+```bash
+curl -fsSL https://neeto-downloads.s3.amazonaws.com/cli/NeetoPlanner/latest/install.sh | NEETOPLANNER_INSTALL_DIR="$HOME/.local/bin" sh
+```
+
+The script never uses `sudo` for a directory you choose, so that directory must
+already be writable by you. The Windows installers read the same variable.
 
 ## Other install methods
 
 <AccordionGroup>
   <Accordion title="macOS - shell script">
     ```bash
-    curl -fsSL https://neetoplanner.com/cli/install.sh | sh
+    curl -fsSL https://neeto-downloads.s3.amazonaws.com/cli/NeetoPlanner/latest/install.sh | sh
     ```
 
     Installs to `/usr/local/bin` and may prompt for `sudo`.
   </Accordion>
   <Accordion title="Windows - Command Prompt (CMD)">
     ```cmd
-    curl -fsSL https://neetoplanner.com/cli/install.cmd -o install.cmd && install.cmd
+    curl -fsSL https://neeto-downloads.s3.amazonaws.com/cli/NeetoPlanner/latest/install.cmd -o install.cmd && install.cmd
     ```
 
-    Extracts to `%LOCALAPPDATA%\Programs\neetoplanner` and adds it to your user
-    `PATH`. This is equivalent to the PowerShell method.
+    Installs to `%LOCALAPPDATA%\Programs\neetoplanner` and adds it to your user
+    `PATH`, the same as the PowerShell method.
   </Accordion>
 </AccordionGroup>
 
 ## Verify the installation
 
-Restart your terminal, then run:
+Open a new terminal, then run:
 
 ```bash
 neetoplanner --help
@@ -62,21 +80,62 @@ You should see the list of available commands. To check the installed version:
 neetoplanner version
 ```
 
-## Upgrading
+It prints the version, the commit it was built from and the build date.
+
+## Upgrade
 
 ```bash
 neetoplanner update
 ```
 
-`update` works out how the running binary was installed and upgrades it the same
-way: a binary inside a Homebrew Cellar is upgraded with `brew upgrade`, and
-anything else is upgraded by re-running the install script for your platform. It
-prints the method it detected and the command it runs before running it.
+`update` prints the install method it detected and the command it runs, then
+runs it:
 
-Upgrading a Homebrew installation with `brew upgrade neetoplanner` directly does
-the same thing.
+| Detected install | Command it runs |
+| --- | --- |
+| Homebrew, because the binary is inside a Homebrew `Cellar` | `brew update && brew upgrade neetozone/tap/neetoplanner` |
+| Windows | The PowerShell install script |
+| Anything else on macOS or Linux | The shell install script |
+
+You can also run the install command for your platform again.
+
+<Note>
+  The shell install script installs to `/usr/local/bin` unless
+  `NEETOPLANNER_INSTALL_DIR` is set. If you installed to another directory, set
+  the variable again before you run `neetoplanner update`.
+</Note>
+
+### Commands stop when a newer version is out
+
+Before it runs a command, the CLI compares its version with the latest release.
+It looks up the latest release at most once every 24 hours and remembers the
+answer. If your copy is older, the command stops:
+
+```
+neetoplanner 0.4.5 is outdated (latest: 0.4.6). Run 'neetoplanner update' to continue.
+```
+
+`update`, `version`, `doctor`, `completion` and `help` always run. If the check
+cannot reach the download server within two seconds, the command runs anyway.
+To skip the check, for example in a pinned CI image, set
+`NEETO_SKIP_VERSION_CHECK=1`.
+
+After an upgrade, re-run any `neetoplanner setup` command you use, so the
+assistant instructions match the new version. See
+[AI assistants](/cli/ai-assistants).
+
+## Shell completion
+
+```bash
+neetoplanner completion zsh
+```
+
+Replace `zsh` with `bash`, `fish` or `powershell`. The command writes the
+completion script and, for zsh, bash and PowerShell, adds a loader to the
+shell's startup file, so there is nothing to source by hand. Start a new shell
+to use it, and run the command again after an upgrade. See [Shell completion](/cli-reference/utility#shell-completion).
 
 <Tip>
-  Next, [sign in](/cli/authentication) to a workspace and run `neetoplanner doctor`
-  to confirm the CLI can reach NeetoPlanner.
+  Next, [sign in](/cli/authentication) to a workspace and run
+  `neetoplanner doctor` to confirm the CLI can reach NeetoPlanner.
 </Tip>

@@ -3,33 +3,35 @@ title: "AI assistants"
 description: "Teach a coding assistant to drive the neetoplanner CLI."
 ---
 
-`neetoplanner setup` writes a NeetoPlanner instruction file into an assistant's
-configuration. The assistant then knows the command tree, the global flags, the
-output envelope and the errors to expect, so it can run `neetoplanner` for you
-instead of guessing at flags.
+`neetoplanner setup` writes NeetoPlanner instructions into an assistant's
+configuration. The assistant then knows how sign-in works across workspaces,
+the global flags, the output envelope and pagination, how `--project` is
+resolved, and the errors to expect. It can run `neetoplanner` for you instead
+of guessing at flags.
 
-Every target is installed the same way:
+Run the command in your terminal, not inside the assistant:
 
 ```bash
 neetoplanner setup <assistant>
 ```
 
-| Assistant | What it writes | Scope |
-| --- | --- | --- |
-| `claude` | A plugin under `~/.config/neetoplanner/claude-plugin`, then prints two slash commands to finish the install | Your account |
-| `cursor` | `.cursor/rules/neetoplanner.mdc` | The current project |
-| `windsurf` | `.windsurf/rules/neetoplanner.md` | The current project |
-| `copilot` | A `## NeetoPlanner CLI` section in `.github/copilot-instructions.md` | The current project |
-| `gemini` | A `## NeetoPlanner CLI` section in `GEMINI.md` | The current project |
-| `codex` | A `## NeetoPlanner CLI` section in `AGENTS.md` | The current project |
+| Assistant | Command | What it writes | Scope |
+| --- | --- | --- | --- |
+| Claude Code | `setup claude` | A plugin in `~/.config/neetoplanner/claude-plugin`, then prints two slash commands to finish the install | Your account |
+| Cursor | `setup cursor` | `.cursor/rules/neetoplanner.mdc` | The current project |
+| Windsurf | `setup windsurf` | `.windsurf/rules/neetoplanner.md` | The current project |
+| GitHub Copilot | `setup copilot` | A `## NeetoPlanner CLI` section in `.github/copilot-instructions.md` | The current project |
+| Gemini CLI | `setup gemini` | A `## NeetoPlanner CLI` section in `GEMINI.md` | The current project |
+| Codex | `setup codex` | A `## NeetoPlanner CLI` section in `AGENTS.md` | The current project |
 
-Run the command from the root of the project you want the rules to apply to.
-Everything except `setup claude` writes into the working directory.
+Everything except `setup claude` writes into the working directory, so run the
+command from the root of the project the assistant works in. The Cursor and
+Windsurf rule files are marked to apply to every conversation in that project.
 
 ## Claude Code
 
 Claude Code installs plugins through interactive slash commands, so the setup
-command extracts the plugin and prints the two commands to run:
+command writes the plugin and prints the two commands to run:
 
 ```bash
 neetoplanner setup claude
@@ -41,22 +43,54 @@ NeetoPlanner plugin extracted to /Users/oliver/.config/neetoplanner/claude-plugi
 To finish installation, open Claude Code and run these slash commands:
   /plugin marketplace add /Users/oliver/.config/neetoplanner/claude-plugin
   /plugin install neetoplanner@neetoplanner
+
+(Claude Code installs plugins via interactive slash commands — there is no shell equivalent today.)
 ```
 
-The command needs `~/.claude/` to exist, so install Claude Code first.
+The plugin contains:
+
+- The NeetoPlanner skill, the same instructions the other targets receive.
+- A session-start hook that checks whether `neetoplanner` is on your `PATH` and
+  signed in, and tells Claude which one it found.
+- A command that runs `neetoplanner doctor` and reports the result.
+
+The command needs `~/.claude/` to exist, so install and open Claude Code first.
+Each run deletes the old plugin folder and writes a fresh one.
 
 ## Rerunning setup
 
-`cursor` and `windsurf` write a standalone rules file and leave an existing one
-alone, reporting `Already installed`. Delete the file first to refresh it.
+Re-run the command after every CLI upgrade, so the instructions match the
+installed version. Every target except `claude` prints `Wrote <file>` when it
+creates the file and `Updated <file>` when the file already existed.
 
-`copilot`, `gemini` and `codex` append to a file that is usually yours, so they
-manage a single `## NeetoPlanner CLI` section: the first run adds it, and later
-runs replace that section and leave the rest of the file untouched.
+- `cursor` and `windsurf` write a standalone rules file and overwrite it on
+  every run.
+- `copilot`, `gemini` and `codex` write into a file that is usually yours, so
+  they manage a single section between `<!-- neetoplanner:start -->` and
+  `<!-- neetoplanner:end -->` markers. A later run removes that section and adds
+  the new one at the end of the file. The rest of the file stays as it was.
+
+Do not delete one marker and keep the other. If the start marker has no end
+marker, the command stops with an error and changes nothing.
+
+## Before you hand over to the assistant
+
+- **Sign in yourself.** `neetoplanner login` opens a browser, so run it once in
+  your terminal. The assistant then reuses the saved session.
+- **Save a default project.** With `neetoplanner config set default-project <sid>`,
+  the assistant can leave `--project` off section and task commands. See
+  [config](/cli-reference/config).
+- **Name the workspace when you have several.** With more than one workspace
+  signed in, every command needs `--subdomain <name>`.
+
+The instructions tell the assistant to use `--toon` when it reads lists, and to
+run `neetoplanner commands` when it needs a flag the instructions do not cover.
+That command prints the installed CLI's full command and flag catalog as JSON.
 
 ## MCP instead
 
 The setup command teaches an assistant to run a CLI that is already signed in as
 you. If you would rather the assistant talk to NeetoPlanner directly, without a
-binary on the machine, connect it to the [MCP server](/mcp/introduction) instead.
-The two are independent, and an assistant can have both.
+binary on the machine, connect it to the [MCP server](/mcp/introduction)
+instead. The MCP server also covers comments, project members and task details
+that the CLI does not. The two are independent, and an assistant can have both.
