@@ -2,7 +2,7 @@
 section_sid_param:
   in: path
   name: section_sid
-  description: Unique identifier (`sid`) of the section. Get it from the `sid` field of [List sections](/api/sections/list), or from the section URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}/tasks/sections/{section_sid}`. In a template, the URL starts with `/admin-panel/general/templates/{project_sid}` instead of `/projects/{project_sid}`.
+  description: Unique identifier (`sid`) of the section. Refer to [Getting the section ID](/api/getting-section-id) for detailed instructions.
   required: true
   schema:
     type: string

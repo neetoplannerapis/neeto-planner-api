@@ -1,0 +1,133 @@
+---
+title: "Getting the project ID"
+description: "Understand how to retrieve project IDs for use in your API calls."
+---
+
+## What is a project ID?
+
+A project ID is a unique identifier assigned to each project in your workspace, for example `82q78x3`. The API calls it `sid`. It's required for every section and task request, as `project_sid` in the URL path, for example `/projects/82q78x3/tasks`.
+
+There are two main ways to get a project ID:
+1. **Using the API** - Programmatically retrieve all projects and their IDs.
+2. **From the URL** - Extract the ID directly from your browser's address bar.
+
+## Method 1: Using the API endpoint
+
+The [List projects](/api/projects/list) API endpoint returns the projects in your workspace, including their IDs.
+
+### Step-by-step instructions
+
+<Steps>
+  <Step title="Make the API request">
+    Send a `GET` request to the [List projects](/api/projects/list) API endpoint, including your API key in the request header.
+  </Step>
+
+  <Step title="Parse the response">
+    The response will contain an array of projects, each with a `sid` field.
+
+    Example:
+    ```json
+    {
+      "metadata": { ... },
+      "projects": [
+        {
+          "sid": "82q78x3",
+          "name": "Product launch",
+          "members_count": 6,
+          "sections_count": 3,
+          "is_template": false,
+          "is_trashed": false,
+          "is_archived": false
+        },
+        // ... rest of the projects
+      ],
+      "pagination": {
+        "total_records": 1,
+        "total_pages": 1,
+        "current_page_number": 1,
+        "page_size": 30
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Extract the project ID">
+    Here the project ID for `Product launch` is: **82q78x3**.
+
+    You can access the project ID in your code from the response using:
+
+    <CodeGroup>
+      ```javascript JavaScript
+      // Get the first project's ID
+      const projectId = response.projects[0].sid;
+
+      // Or find a specific project by name
+      const productLaunch = response.projects.find(project => project.name === "Product launch");
+      const productLaunchId = productLaunch.sid;
+      ```
+
+      ```python Python
+      # Get the first project's ID
+      project_id = response['projects'][0]['sid']
+
+      # Or find a specific project by name
+      product_launch = next((project for project in response['projects'] if project['name'] == "Product launch"), None)
+      product_launch_id = product_launch['sid']
+      ```
+
+      ```bash Bash
+      # Get the first project's ID
+      project_id=$(jq -r '.projects[0].sid' response.json)
+
+      # Or find a specific project by name
+      product_launch_id=$(jq -r '.projects[] | select(.name == "Product launch") | .sid' response.json)
+      ```
+    </CodeGroup>
+    <Note> By default, the list has only active projects and leaves out templates. Pass `kind=archived`, `kind=trashed`, `kind=template`, or `kind=all` to list the others. </Note>
+  </Step>
+</Steps>
+
+With the CLI: `neetoplanner projects list`.
+
+## Method 2: From the URL
+
+The project ID appears in the URL when you open a project in NeetoPlanner. For example, in the URL:
+
+```
+https://spinkart.neetoplanner.com/projects/82q78x3
+```
+
+The project ID is: **82q78x3**
+
+### Step-by-step instructions
+
+<Steps>
+  <Step title="Navigate to your project">
+    Log into your NeetoPlanner workspace and open the project you want to work with.
+  </Step>
+
+  <Step title="Locate the project URL">
+    Once you're viewing the project, look at your browser's address bar. The URL will contain the project ID.
+  </Step>
+
+  <Step title="Extract the project ID">
+    The project ID is the part right after `/projects/`. Look for a pattern like:
+
+    ```
+    https://your-subdomain.neetoplanner.com/projects/{project-id}
+    ```
+
+    The `{project-id}` part is what you need. For a template, the URL is `https://your-subdomain.neetoplanner.com/admin-panel/general/templates/{project-id}`.
+  </Step>
+</Steps>
+
+### URL examples
+
+Here are some examples of how project IDs appear in URLs:
+
+| URL Example | Project ID |
+|-------------|------------|
+| `https://mycompany.neetoplanner.com/projects/82q78x3` | `82q78x3` |
+| `https://mycompany.neetoplanner.com/projects/82q78x3/views/k7hm2pd` | `82q78x3` |
+| `https://mycompany.neetoplanner.com/projects/82q78x3/tasks/157` | `82q78x3` |
+| `https://mycompany.neetoplanner.com/admin-panel/general/templates/t9rw4ve` | `t9rw4ve` |

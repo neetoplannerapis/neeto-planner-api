@@ -342,7 +342,7 @@ components:
     project_sid_param:
       in: path
       name: project_sid
-      description: Unique identifier (`sid`) of the project. Get it from the `sid` field of [List projects](/api/projects/list), or from the project URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}`. For a template, the URL is `https://{your-subdomain}.neetoplanner.com/admin-panel/general/templates/{project_sid}`.
+      description: Unique identifier (`sid`) of the project. Refer to [Getting the project ID](/api/getting-project-id) for detailed instructions.
       required: true
       schema:
         type: string
@@ -369,7 +369,7 @@ components:
     task_handle_param:
       in: path
       name: handle
-      description: Number of the task. Get it from the `handle` field of [List tasks](/api/tasks/list), or from the task URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}/tasks/{handle}`. In a template, the URL starts with `/admin-panel/general/templates/{project_sid}` instead of `/projects/{project_sid}`.
+      description: Number of the task, as NeetoPlanner shows it without the `#`. Refer to [Getting the task number](/api/getting-task-number) for detailed instructions.
       required: true
       schema:
         type: integer
@@ -591,7 +591,7 @@ components:
               example: Prepare the Q1 roadmap
             section_sid:
               type: string
-              description: Unique identifier of an active section in the project. Get it from [List sections](/api/sections/list).
+              description: Unique identifier (`sid`) of an active section in the project. Refer to [Getting the section ID](/api/getting-section-id) for detailed instructions.
               example: nyc4qau
             description:
               type: string

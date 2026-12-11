@@ -48,7 +48,10 @@
               "api/workspace-subdomain",
               "api/authentication",
               "api/pagination",
-              "api/response-codes"
+              "api/response-codes",
+              "api/getting-project-id",
+              "api/getting-section-id",
+              "api/getting-task-number"
             ]
           },
           {

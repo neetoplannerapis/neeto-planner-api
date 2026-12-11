@@ -1,0 +1,142 @@
+---
+title: "Getting the task number"
+description: "Understand how to retrieve task numbers for use in your API calls."
+---
+
+## What is a task number?
+
+A task number is the number NeetoPlanner gives each task, for example **#157**. The API calls it `handle` and takes it without the `#`. It's required to [update a task](/api/tasks/update), together with the [project ID](/api/getting-project-id): `/projects/{project_sid}/tasks/{handle}`.
+
+<Note>
+  The [Create task](/api/tasks/create) response also has an `id` field. The API does not accept it in task URLs. Use `handle`.
+</Note>
+
+There are two main ways to get a task number:
+1. **Using the API** - Programmatically retrieve the tasks of a project and their numbers.
+2. **From the app** - Read it from the task pane or your browser's address bar.
+
+## Method 1: Using the API endpoint
+
+The [List tasks](/api/tasks/list) API endpoint returns the tasks of a project, including their numbers. [Get section](/api/sections/get) returns the same for the tasks of one section.
+
+### Step-by-step instructions
+
+<Steps>
+  <Step title="Make the API request">
+    Send a `GET` request to the [List tasks](/api/tasks/list) API endpoint with the [project ID](/api/getting-project-id) in the path, including your API key in the request header.
+  </Step>
+
+  <Step title="Parse the response">
+    The response will contain an array of tasks, each with a `handle` field.
+
+    Example:
+    ```json
+    {
+      "metadata": { ... },
+      "tasks": [
+        {
+          "name": "Prepare the Q1 roadmap",
+          "completed": false,
+          "handle": 157,
+          "assigned_to": [ ... ],
+          "duedate": "2026-12-31",
+          "tags": ["Design"],
+          "section": {
+            "sid": "nyc4qau",
+            "name": "Launch checklist",
+            ...
+          }
+        },
+        // ... rest of the tasks
+      ],
+      "pagination": {
+        "total_records": 1,
+        "total_pages": 1,
+        "current_page_number": 1,
+        "page_size": 30
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Extract the task number">
+    Here the task number for `Prepare the Q1 roadmap` is: **157**.
+
+    You can access the task number in your code from the response using:
+
+    <CodeGroup>
+      ```javascript JavaScript
+      // Get the first task's number
+      const taskNumber = response.tasks[0].handle;
+
+      // Or find a specific task by name
+      const roadmapTask = response.tasks.find(task => task.name === "Prepare the Q1 roadmap");
+      const roadmapTaskNumber = roadmapTask.handle;
+      ```
+
+      ```python Python
+      # Get the first task's number
+      task_number = response['tasks'][0]['handle']
+
+      # Or find a specific task by name
+      roadmap_task = next((task for task in response['tasks'] if task['name'] == "Prepare the Q1 roadmap"), None)
+      roadmap_task_number = roadmap_task['handle']
+      ```
+
+      ```bash Bash
+      # Get the first task's number
+      task_number=$(jq -r '.tasks[0].handle' response.json)
+
+      # Or find a specific task by name
+      roadmap_task_number=$(jq -r '.tasks[] | select(.name == "Prepare the Q1 roadmap") | .handle' response.json)
+      ```
+    </CodeGroup>
+    <Note> The list has pending and completed tasks. Pass `kind=pending` or `kind=completed` to list only one of them. Archived and trashed tasks are not listed. </Note>
+  </Step>
+</Steps>
+
+With the CLI: `neetoplanner tasks list --project <project-id>`.
+
+## Method 2: From the app
+
+When you open a task, NeetoPlanner shows its number at the top of the task pane, after the project name, for example **Product launch** **#157**. The number also appears in the URL:
+
+```
+https://spinkart.neetoplanner.com/projects/82q78x3/tasks/157
+```
+
+The task number is: **157**
+
+### Step-by-step instructions
+
+<Steps>
+  <Step title="Navigate to your task">
+    Log into your NeetoPlanner workspace, open the project, and click the task you want to work with.
+  </Step>
+
+  <Step title="Locate the task number">
+    Look at the top of the task pane, or at your browser's address bar. The copy icon next to the task number copies the task URL.
+  </Step>
+
+  <Step title="Extract the task number">
+    In the URL, the task number is the part right after `/tasks/`. Look for a pattern like:
+
+    ```
+    https://your-subdomain.neetoplanner.com/projects/{project-id}/tasks/{task-number}
+    ```
+
+    The `{task-number}` part is what you need. In a template, the URL starts with `/admin-panel/general/templates/{project-id}` instead of `/projects/{project-id}`.
+  </Step>
+</Steps>
+
+If **Task number visibility** is turned on in **Project settings** > **Project info**, tasks in **Board** and **Table** mode also show the number.
+
+### URL examples
+
+Here are some examples of how task numbers appear in URLs:
+
+| URL Example | Task number |
+|-------------|-------------|
+| `https://mycompany.neetoplanner.com/projects/82q78x3/tasks/157` | `157` |
+| `https://mycompany.neetoplanner.com/projects/82q78x3/tasks/158` | `158` |
+| `https://mycompany.neetoplanner.com/admin-panel/general/templates/t9rw4ve/tasks/12` | `12` |

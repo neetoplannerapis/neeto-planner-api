@@ -1,0 +1,135 @@
+---
+title: "Getting the section ID"
+description: "Understand how to retrieve section IDs for use in your API calls."
+---
+
+## What is a section ID?
+
+A section ID is a unique identifier assigned to each section in a project, for example `nyc4qau`. The API calls it `sid`. You need it to [get section details](/api/sections/get), and you pass it as `section_sid` when you [create a task](/api/tasks/create). Section requests also need the [project ID](/api/getting-project-id).
+
+There are two main ways to get a section ID:
+1. **Using the API** - Programmatically retrieve all sections of a project and their IDs.
+2. **From the URL** - Extract the ID directly from your browser's address bar.
+
+## Method 1: Using the API endpoint
+
+The [List sections](/api/sections/list) API endpoint returns the sections of a project, including their IDs.
+
+### Step-by-step instructions
+
+<Steps>
+  <Step title="Make the API request">
+    Send a `GET` request to the [List sections](/api/sections/list) API endpoint with the [project ID](/api/getting-project-id) in the path, including your API key in the request header.
+  </Step>
+
+  <Step title="Parse the response">
+    The response will contain an array of sections, each with a `sid` field.
+
+    Example:
+    ```json
+    {
+      "metadata": { ... },
+      "sections": [
+        {
+          "sid": "nyc4qau",
+          "name": "Launch checklist",
+          "url": "https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau",
+          "archived_at": null,
+          "trashed_at": null,
+          "completed_tasks": 1
+        },
+        // ... rest of the sections
+      ],
+      "pagination": {
+        "total_records": 1,
+        "total_pages": 1,
+        "current_page_number": 1,
+        "page_size": 30
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Extract the section ID">
+    Here the section ID for `Launch checklist` is: **nyc4qau**.
+
+    You can access the section ID in your code from the response using:
+
+    <CodeGroup>
+      ```javascript JavaScript
+      // Get the first section's ID
+      const sectionId = response.sections[0].sid;
+
+      // Or find a specific section by name
+      const launchChecklist = response.sections.find(section => section.name === "Launch checklist");
+      const launchChecklistId = launchChecklist.sid;
+      ```
+
+      ```python Python
+      # Get the first section's ID
+      section_id = response['sections'][0]['sid']
+
+      # Or find a specific section by name
+      launch_checklist = next((section for section in response['sections'] if section['name'] == "Launch checklist"), None)
+      launch_checklist_id = launch_checklist['sid']
+      ```
+
+      ```bash Bash
+      # Get the first section's ID
+      section_id=$(jq -r '.sections[0].sid' response.json)
+
+      # Or find a specific section by name
+      launch_checklist_id=$(jq -r '.sections[] | select(.name == "Launch checklist") | .sid' response.json)
+      ```
+    </CodeGroup>
+    <Note> By default, the list has only active sections. Pass `kind=archived`, `kind=trashed`, or `kind=all` to list the others. You can create tasks only in an active section. </Note>
+  </Step>
+</Steps>
+
+With the CLI: `neetoplanner sections list --project <project-id>`.
+
+## Method 2: From the URL
+
+The section ID appears in the URL when you open a section in NeetoPlanner. For example, in the URL:
+
+```
+https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau
+```
+
+The section ID is: **nyc4qau**
+
+### Step-by-step instructions
+
+<Steps>
+  <Step title="Navigate to your section">
+    Log into your NeetoPlanner workspace, open the project, and open its tasks in **List** mode.
+  </Step>
+
+  <Step title="Open the section">
+    Click the section's name. Look at your browser's address bar. The URL will contain the section ID.
+  </Step>
+
+  <Step title="Extract the section ID">
+    The section ID is the part right after `/tasks/sections/`. Look for a pattern like:
+
+    ```
+    https://your-subdomain.neetoplanner.com/projects/{project-id}/tasks/sections/{section-id}
+    ```
+
+    The `{section-id}` part is what you need. In a template, the URL starts with `/admin-panel/general/templates/{project-id}` instead of `/projects/{project-id}`.
+  </Step>
+</Steps>
+
+<Note>
+  In a URL such as `https://spinkart.neetoplanner.com/projects/82q78x3/views/k7hm2pd`, the ID after `/views/` belongs to the view, not to a section. The API does not take it.
+</Note>
+
+### URL examples
+
+Here are some examples of how section IDs appear in URLs:
+
+| URL Example | Section ID |
+|-------------|------------|
+| `https://mycompany.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau` | `nyc4qau` |
+| `https://mycompany.neetoplanner.com/projects/82q78x3/tasks/sections/c4estsm` | `c4estsm` |
+| `https://mycompany.neetoplanner.com/projects/82q78x3/tasks/sections/pzhcex4?show=completed` | `pzhcex4` |
