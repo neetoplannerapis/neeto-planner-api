@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: NeetoPlanner Team Members APIs
-  version: 1.0.0
+  version: 2.0.0
 
 servers:
   $ref: "../schemas/common.yaml#/servers"
@@ -98,7 +98,7 @@ paths:
         - $ref: "../schemas/common.yaml#/accept_header"
         - in: path
           name: team_member_id
-          description: Id of the team member that you want to retrieve. You can get `team_member_id` by listing all team members using our [List team members](/api/team-members/list) API. Here you will see id for each team member.
+          description: ID of the team member. You can get this by listing all team members using the [List team members](/api/team-members/list) API.
           required: true
           schema:
             type: string
@@ -125,7 +125,7 @@ paths:
         - $ref: "../schemas/common.yaml#/accept_header"
         - in: path
           name: team_member_id
-          description: Id of the team member that you want to update. You can get `team_member_id` by listing all team members using our [List team members](/api/team-members/list) API. Here you will see id for each team member.
+          description: ID of the team member. You can get this by listing all team members using the [List team members](/api/team-members/list) API.
           required: true
           schema:
             type: string
@@ -179,7 +179,7 @@ paths:
         - $ref: "../schemas/common.yaml#/accept_header"
         - in: path
           name: team_member_id
-          description: Id of the team member that you want to remove. You can get `team_member_id` by listing all team members using our [List team members](/api/team-members/list) API. Here you will see id for each team member.
+          description: ID of the team member. You can get this by listing all team members using the [List team members](/api/team-members/list) API.
           required: true
           schema:
             type: string
@@ -188,3 +188,13 @@ paths:
       responses:
         "204":
           description: No Content - Team member removed successfully
+        "422":
+          description: Unprocessable Entity - Cannot remove the last admin of the workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "A workspace must have at least one admin user."

@@ -35,8 +35,8 @@ paths:
           schema:
             type: string
             enum: [all, archived, trashed]
-        - $ref: "../schemas/common.yaml#/v1_page_number_param"
-        - $ref: "../schemas/common.yaml#/v1_page_size_param"
+        - $ref: "../schemas/common.yaml#/page_number_param"
+        - $ref: "../schemas/common.yaml#/page_size_param"
       responses:
         "200":
           description: OK - Request succeeded
@@ -151,8 +151,8 @@ paths:
         - $ref: "../schemas/common.yaml#/accept_header"
         - $ref: "../schemas/project.yaml#/project_sid_param"
         - $ref: "../schemas/section.yaml#/section_sid_param"
-        - $ref: "../schemas/common.yaml#/v1_page_number_param"
-        - $ref: "../schemas/common.yaml#/v1_page_size_param"
+        - $ref: "../schemas/common.yaml#/page_number_param"
+        - $ref: "../schemas/common.yaml#/page_size_param"
       responses:
         "200":
           description: OK - Request succeeded

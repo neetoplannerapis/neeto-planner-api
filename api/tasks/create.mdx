@@ -1,13 +1,11 @@
 ---
-title: "Create a task"
+title: "Create task"
 openapi: "/bundled/tasks.yaml POST /projects/{project_sid}/tasks"
 ---
 
 import SubdomainInfo from "/snippets/subdomain-info.mdx";
 
 <SubdomainInfo />
-
-An API key is not tied to a team member, so pass the email of the team member the request acts for in `user_email`. NeetoPlanner creates the task as that team member, records them as its creator, and checks their role in the project.
 
 ## Retry safely
 

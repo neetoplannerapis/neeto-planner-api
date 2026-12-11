@@ -19,7 +19,7 @@ paths:
       description: >
         Lists the projects in the workspace, sorted by name. Without `kind`,
         the list has active projects and leaves out templates, archived
-        projects and trashed projects. An API key can read every project in
+        projects, and trashed projects. An API key can read every project in
         the workspace, not only the projects of one team member.
       parameters:
         - $ref: "../schemas/common.yaml#/api_key_header"
@@ -28,7 +28,7 @@ paths:
           name: kind
           description: >
             Which projects to list. `all` lists every project, including
-            templates, archived projects and trashed projects. `template`
+            templates, archived projects, and trashed projects. `template`
             lists all templates, including archived and trashed ones.
             `archived` lists archived projects and `trashed` lists trashed
             projects, templates included. Omit it to list active projects that
@@ -37,8 +37,8 @@ paths:
           schema:
             type: string
             enum: [all, template, archived, trashed]
-        - $ref: "../schemas/common.yaml#/v1_page_number_param"
-        - $ref: "../schemas/common.yaml#/v1_page_size_param"
+        - $ref: "../schemas/common.yaml#/page_number_param"
+        - $ref: "../schemas/common.yaml#/page_size_param"
       responses:
         "200":
           description: OK - Request succeeded

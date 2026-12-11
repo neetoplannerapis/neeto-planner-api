@@ -32,47 +32,6 @@ accept_header:
 page_number_param:
   in: query
   name: page_number
-  description: Retrieve paginated results by specifying the desired page number. Defaulting to 1 when omitted.
-  required: false
-  schema:
-    type: integer
-
-page_size_param:
-  in: query
-  name: page_size
-  description: Set the number of results returned in the response. Defaulting to 30 when omitted.
-  required: false
-  schema:
-    type: integer
-
-# Common pagination parameters
-pagination_parameters:
-  - in: query
-    name: page_number
-    description: Retrieve paginated results by specifying the desired page number. Defaulting to 1 when omitted.
-    required: false
-    schema:
-      type: integer
-  - in: query
-    name: page_size
-    description: Set the number of results returned in the response. Defaulting to 30 when omitted.
-    required: false
-    schema:
-      type: integer
-
-# Projects, sections and tasks are served from v1. Team members use `servers` (v2).
-v1_servers:
-  - description: NeetoPlanner APIs
-    url: https://{your-subdomain}.neetoplanner.com/api/external/v1
-    variables:
-      your-subdomain:
-        default: spinkart
-        description: Replace **spinkart** with your [workspace's subdomain](/api/workspace-subdomain).
-
-# Pagination parameters of the v1 APIs
-v1_page_number_param:
-  in: query
-  name: page_number
   description: Page of results to retrieve, starting from 1. Defaults to 1 when omitted. A page past the last one returns an empty list.
   required: false
   schema:
@@ -80,7 +39,7 @@ v1_page_number_param:
     minimum: 1
     default: 1
 
-v1_page_size_param:
+page_size_param:
   in: query
   name: page_size
   description: Number of results per page. Defaults to 30 when omitted. Values above 100 return 100 results per page.
@@ -90,6 +49,35 @@ v1_page_size_param:
     minimum: 1
     maximum: 100
     default: 30
+
+# Common pagination parameters
+pagination_parameters:
+  - in: query
+    name: page_number
+    description: Page of results to retrieve, starting from 1. Defaults to 1 when omitted. A page past the last one returns an empty list.
+    required: false
+    schema:
+      type: integer
+      minimum: 1
+      default: 1
+  - in: query
+    name: page_size
+    description: Number of results per page. Defaults to 30 when omitted. Values above 100 return 100 results per page.
+    required: false
+    schema:
+      type: integer
+      minimum: 1
+      maximum: 100
+      default: 30
+
+# Projects, sections, and tasks are served from v1. Team members use `servers` (v2).
+v1_servers:
+  - description: NeetoPlanner APIs
+    url: https://{your-subdomain}.neetoplanner.com/api/external/v1
+    variables:
+      your-subdomain:
+        default: spinkart
+        description: Replace **spinkart** with your [workspace's subdomain](/api/workspace-subdomain).
 
 # Team member a write request acts for
 user_email:

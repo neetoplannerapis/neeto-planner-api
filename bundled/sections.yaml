@@ -35,8 +35,8 @@ paths:
               - all
               - archived
               - trashed
-        - $ref: '#/components/parameters/v1_page_number_param'
-        - $ref: '#/components/parameters/v1_page_size_param'
+        - $ref: '#/components/parameters/page_number_param'
+        - $ref: '#/components/parameters/page_size_param'
       responses:
         '200':
           description: OK - Request succeeded
@@ -143,8 +143,8 @@ paths:
         - $ref: '#/components/parameters/accept_header'
         - $ref: '#/components/parameters/project_sid_param'
         - $ref: '#/components/parameters/section_sid_param'
-        - $ref: '#/components/parameters/v1_page_number_param'
-        - $ref: '#/components/parameters/v1_page_size_param'
+        - $ref: '#/components/parameters/page_number_param'
+        - $ref: '#/components/parameters/page_size_param'
       responses:
         '200':
           description: OK - Request succeeded
@@ -200,7 +200,7 @@ components:
       schema:
         type: string
         example: 82q78x3
-    v1_page_number_param:
+    page_number_param:
       in: query
       name: page_number
       description: Page of results to retrieve, starting from 1. Defaults to 1 when omitted. A page past the last one returns an empty list.
@@ -209,7 +209,7 @@ components:
         type: integer
         minimum: 1
         default: 1
-    v1_page_size_param:
+    page_size_param:
       in: query
       name: page_size
       description: Number of results per page. Defaults to 30 when omitted. Values above 100 return 100 results per page.

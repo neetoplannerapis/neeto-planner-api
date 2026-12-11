@@ -1,13 +1,11 @@
 ---
-title: "Update a task"
+title: "Update task"
 openapi: "/bundled/tasks.yaml PATCH /projects/{project_sid}/tasks/{handle}"
 ---
 
 import SubdomainInfo from "/snippets/subdomain-info.mdx";
 
 <SubdomainInfo />
-
-An API key is not tied to a team member, so pass the email of the team member the request acts for in `user_email`. NeetoPlanner updates the task as that team member and checks their role in the project.
 
 ## Complete a task
 
@@ -21,5 +19,3 @@ Send `completed: true` to complete a task. Send `completed: false` to reopen it.
   }
 }
 ```
-
-Only the fields you send change. `assignee_email` and `tags` replace the current assignees and tags. Send `null` to remove the assignees or the due date, and an empty `tags` array to remove all tags.

@@ -8,7 +8,7 @@ servers:
 
 tags:
   - name: Tasks
-    description: APIs to read, create and update tasks in a project.
+    description: APIs to read, create, and update tasks in a project.
 
 paths:
   /projects/{project_sid}/tasks:
@@ -34,8 +34,8 @@ paths:
           schema:
             type: string
             enum: [pending, completed]
-        - $ref: "../schemas/common.yaml#/v1_page_number_param"
-        - $ref: "../schemas/common.yaml#/v1_page_size_param"
+        - $ref: "../schemas/common.yaml#/page_number_param"
+        - $ref: "../schemas/common.yaml#/page_size_param"
       responses:
         "200":
           description: OK - Request succeeded
@@ -189,7 +189,7 @@ paths:
       tags:
         - Tasks
       description: >
-        Updates the name, completion, assignee, due date or tags of a task.
+        Updates the name, completion, assignee, due date, or tags of a task.
         Only the fields you send change. Send `completed: true` to complete the
         task, or `completed: false` to reopen it. The request acts for the team
         member in `user_email`, who must have the Editor or Project admin role

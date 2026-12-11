@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: NeetoPlanner Team Members APIs
-  version: 1.0.0
+  version: 2.0.0
 servers:
   - description: NeetoPlanner APIs
     url: https://{your-subdomain}.neetoplanner.com/api/external/v2
@@ -100,7 +100,7 @@ paths:
         - $ref: '#/components/parameters/accept_header'
         - in: path
           name: team_member_id
-          description: Id of the team member that you want to retrieve. You can get `team_member_id` by listing all team members using our [List team members](/api/team-members/list) API. Here you will see id for each team member.
+          description: ID of the team member. You can get this by listing all team members using the [List team members](/api/team-members/list) API.
           required: true
           schema:
             type: string
@@ -126,7 +126,7 @@ paths:
         - $ref: '#/components/parameters/accept_header'
         - in: path
           name: team_member_id
-          description: Id of the team member that you want to update. You can get `team_member_id` by listing all team members using our [List team members](/api/team-members/list) API. Here you will see id for each team member.
+          description: ID of the team member. You can get this by listing all team members using the [List team members](/api/team-members/list) API.
           required: true
           schema:
             type: string
@@ -179,7 +179,7 @@ paths:
         - $ref: '#/components/parameters/accept_header'
         - in: path
           name: team_member_id
-          description: Id of the team member that you want to remove. You can get `team_member_id` by listing all team members using our [List team members](/api/team-members/list) API. Here you will see id for each team member.
+          description: ID of the team member. You can get this by listing all team members using the [List team members](/api/team-members/list) API.
           required: true
           schema:
             type: string
@@ -188,6 +188,16 @@ paths:
       responses:
         '204':
           description: No Content - Team member removed successfully
+        '422':
+          description: Unprocessable Entity - Cannot remove the last admin of the workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: A workspace must have at least one admin user.
 components:
   parameters:
     api_key_header:
@@ -211,17 +221,22 @@ components:
     page_number_param:
       in: query
       name: page_number
-      description: Retrieve paginated results by specifying the desired page number. Defaulting to 1 when omitted.
+      description: Page of results to retrieve, starting from 1. Defaults to 1 when omitted. A page past the last one returns an empty list.
       required: false
       schema:
         type: integer
+        minimum: 1
+        default: 1
     page_size_param:
       in: query
       name: page_size
-      description: Set the number of results returned in the response. Defaulting to 30 when omitted.
+      description: Number of results per page. Defaults to 30 when omitted. Values above 100 return 100 results per page.
       required: false
       schema:
         type: integer
+        minimum: 1
+        maximum: 100
+        default: 30
   schemas:
     team_member:
       type: object
