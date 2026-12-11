@@ -1,0 +1,114 @@
+# Project sid path parameter
+project_sid_param:
+  in: path
+  name: project_sid
+  description: Unique identifier (`sid`) of the project. Get it from the `sid` field of [List projects](/api-reference/projects/list), or from the project URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}`. For a template, the URL is `https://{your-subdomain}.neetoplanner.com/admin-panel/general/templates/{project_sid}`.
+  required: true
+  schema:
+    type: string
+    example: "82q78x3"
+
+components:
+  schemas:
+    # Workspace the API key belongs to
+    organization:
+      type: object
+      description: Workspace the API key belongs to.
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "28bdf8ef-c1f2-420b-941c-fc8ee6f8772d"
+        name:
+          type: string
+          example: "Spinkart"
+
+    # Project object structure
+    project:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: Unique identifier of the project. Use it in the paths of the section and task APIs.
+          example: "82q78x3"
+        name:
+          type: string
+          example: "Product launch"
+        members_count:
+          type: integer
+          description: Number of members in the project.
+          example: 6
+        sections_count:
+          type: integer
+          description: Number of sections in the project, including archived and trashed sections.
+          example: 3
+        is_template:
+          type: boolean
+          description: Whether the project is a template.
+          example: false
+        is_trashed:
+          type: boolean
+          description: Whether the project is in the trash.
+          example: false
+        is_archived:
+          type: boolean
+          description: Whether the project is archived.
+          example: false
+
+    # Metadata of the projects list
+    organization_metadata:
+      type: object
+      properties:
+        organization:
+          $ref: '#/components/schemas/organization'
+
+    # Metadata of every section and task response
+    project_metadata:
+      type: object
+      properties:
+        organization:
+          $ref: '#/components/schemas/organization'
+        project:
+          $ref: '#/components/schemas/project'
+
+    # Project list response structure
+    project_list_response:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/organization_metadata'
+        projects:
+          type: array
+          description: Projects sorted by name.
+          items:
+            $ref: '#/components/schemas/project'
+          example:
+            - sid: "82q78x3"
+              name: "Product launch"
+              members_count: 6
+              sections_count: 3
+              is_template: false
+              is_trashed: false
+              is_archived: false
+            - sid: "fvv7tgq"
+              name: "Real Slate"
+              members_count: 3
+              sections_count: 2
+              is_template: false
+              is_trashed: false
+              is_archived: false
+            - sid: "uw4763q"
+              name: "Restaurant Audit"
+              members_count: 3
+              sections_count: 4
+              is_template: false
+              is_trashed: false
+              is_archived: false
+        pagination:
+          allOf:
+            - $ref: '../schemas/common.yaml#/components/schemas/pagination'
+          example:
+            total_records: 3
+            total_pages: 1
+            current_page_number: 1
+            page_size: 30

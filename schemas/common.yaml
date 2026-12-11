@@ -60,6 +60,83 @@ pagination_parameters:
     schema:
       type: integer
 
+# Projects, sections and tasks are served from v1. Team members use `servers` (v2).
+v1_servers:
+  - description: NeetoPlanner APIs
+    url: https://{your-subdomain}.neetoplanner.com/api/external/v1
+    variables:
+      your-subdomain:
+        default: spinkart
+        description: Replace **spinkart** with your [workspace's subdomain](/getting-started/workspace-subdomain).
+
+# Pagination parameters of the v1 APIs
+v1_page_number_param:
+  in: query
+  name: page_number
+  description: Page of results to retrieve, starting from 1. Defaults to 1 when omitted. A page past the last one returns an empty list.
+  required: false
+  schema:
+    type: integer
+    minimum: 1
+    default: 1
+
+v1_page_size_param:
+  in: query
+  name: page_size
+  description: Number of results per page. Defaults to 30 when omitted. Values above 100 return 100 results per page.
+  required: false
+  schema:
+    type: integer
+    minimum: 1
+    maximum: 100
+    default: 30
+
+# Team member a write request acts for
+user_email:
+  type: string
+  format: email
+  description: >
+    Email of the team member this request acts for. NeetoPlanner records the
+    change under this user and checks their role in the project. It must be an
+    active team member of the workspace. Case and surrounding spaces are
+    ignored.
+  example: "oliver@example.com"
+
+# Shared error responses of the v1 APIs
+unauthorized_response:
+  description: Unauthorized - The API key is missing, invalid, expired, from another workspace, or from another Neeto product
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          error:
+            type: string
+      examples:
+        invalid_api_key:
+          summary: Missing or invalid API key
+          value:
+            error: "Could not authenticate, invalid API Key"
+        placeholder_api_key:
+          summary: API key left as your-api-key
+          value:
+            error: "Your API key is currently set to 'your-api-key'. Please generate a new API key from the admin panel and try again. For detailed instructions on how to create a new API key, see https://help.neetoplanner.com/articles/api-keys."
+        wrong_product_api_key:
+          summary: API key from another Neeto product
+          value:
+            error: "You are using an API key created in NeetoKb. Please go to the NeetoPlanner application and generate a new API key that should start with NPLANNER."
+
+forbidden_response:
+  description: Forbidden - The team member in `user_email` is not allowed to make this change in the project
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          error:
+            type: string
+            example: "Access denied. You are not authorized to perform this action."
+
 # Common date-time field schema
 date_time_field:
   type: string

@@ -1,0 +1,212 @@
+openapi: 3.0.3
+info:
+  title: NeetoPlanner Projects APIs
+  version: 1.0.0
+servers:
+  - description: NeetoPlanner APIs
+    url: https://{your-subdomain}.neetoplanner.com/api/external/v1
+    variables:
+      your-subdomain:
+        default: spinkart
+        description: Replace **spinkart** with your [workspace's subdomain](/getting-started/workspace-subdomain).
+tags:
+  - name: Projects
+    description: APIs to read the projects in the workspace.
+paths:
+  /projects:
+    get:
+      summary: List projects
+      tags:
+        - Projects
+      description: |
+        Lists the projects in the workspace, sorted by name. Without `kind`, the list has active projects and leaves out templates, archived projects and trashed projects. An API key can read every project in the workspace, not only the projects of one team member.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - in: query
+          name: kind
+          description: |
+            Which projects to list. `all` lists every project, including templates, archived projects and trashed projects. `template` lists all templates, including archived and trashed ones. `archived` lists archived projects and `trashed` lists trashed projects, templates included. Omit it to list active projects that are not templates.
+          required: false
+          schema:
+            type: string
+            enum:
+              - all
+              - template
+              - archived
+              - trashed
+        - $ref: '#/components/parameters/v1_page_number_param'
+        - $ref: '#/components/parameters/v1_page_size_param'
+      responses:
+        '200':
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/project_list_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+components:
+  parameters:
+    api_key_header:
+      in: header
+      name: X-Api-Key
+      description: Use the X-Api-Key header to provide your workspace API key. Refer to [Authentication](/getting-started/authentication) for more information.
+      required: true
+      schema:
+        type: string
+        default: your-api-key
+    accept_header:
+      in: header
+      name: Accept
+      description: Specifies the expected response format. Must be set to `application/json` for proper API communication.
+      required: true
+      schema:
+        type: string
+        enum:
+          - application/json
+        default: application/json
+    v1_page_number_param:
+      in: query
+      name: page_number
+      description: Page of results to retrieve, starting from 1. Defaults to 1 when omitted. A page past the last one returns an empty list.
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    v1_page_size_param:
+      in: query
+      name: page_size
+      description: Number of results per page. Defaults to 30 when omitted. Values above 100 return 100 results per page.
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 30
+  schemas:
+    organization:
+      type: object
+      description: Workspace the API key belongs to.
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 28bdf8ef-c1f2-420b-941c-fc8ee6f8772d
+        name:
+          type: string
+          example: Spinkart
+    organization_metadata:
+      type: object
+      properties:
+        organization:
+          $ref: '#/components/schemas/organization'
+    project:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: Unique identifier of the project. Use it in the paths of the section and task APIs.
+          example: 82q78x3
+        name:
+          type: string
+          example: Product launch
+        members_count:
+          type: integer
+          description: Number of members in the project.
+          example: 6
+        sections_count:
+          type: integer
+          description: Number of sections in the project, including archived and trashed sections.
+          example: 3
+        is_template:
+          type: boolean
+          description: Whether the project is a template.
+          example: false
+        is_trashed:
+          type: boolean
+          description: Whether the project is in the trash.
+          example: false
+        is_archived:
+          type: boolean
+          description: Whether the project is archived.
+          example: false
+    pagination:
+      type: object
+      properties:
+        total_records:
+          type: integer
+          description: Total number of records.
+        total_pages:
+          type: integer
+          description: Total number of pages available.
+        current_page_number:
+          type: integer
+          description: Current page number.
+        page_size:
+          type: integer
+          description: Number of records per page.
+    project_list_response:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/organization_metadata'
+        projects:
+          type: array
+          description: Projects sorted by name.
+          items:
+            $ref: '#/components/schemas/project'
+          example:
+            - sid: 82q78x3
+              name: Product launch
+              members_count: 6
+              sections_count: 3
+              is_template: false
+              is_trashed: false
+              is_archived: false
+            - sid: fvv7tgq
+              name: Real Slate
+              members_count: 3
+              sections_count: 2
+              is_template: false
+              is_trashed: false
+              is_archived: false
+            - sid: uw4763q
+              name: Restaurant Audit
+              members_count: 3
+              sections_count: 4
+              is_template: false
+              is_trashed: false
+              is_archived: false
+        pagination:
+          allOf:
+            - $ref: '#/components/schemas/pagination'
+          example:
+            total_records: 3
+            total_pages: 1
+            current_page_number: 1
+            page_size: 30
+  responses:
+    unauthorized_response:
+      description: Unauthorized - The API key is missing, invalid, expired, from another workspace, or from another Neeto product
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+          examples:
+            invalid_api_key:
+              summary: Missing or invalid API key
+              value:
+                error: Could not authenticate, invalid API Key
+            placeholder_api_key:
+              summary: API key left as your-api-key
+              value:
+                error: Your API key is currently set to 'your-api-key'. Please generate a new API key from the admin panel and try again. For detailed instructions on how to create a new API key, see https://help.neetoplanner.com/articles/api-keys.
+            wrong_product_api_key:
+              summary: API key from another Neeto product
+              value:
+                error: You are using an API key created in NeetoKb. Please go to the NeetoPlanner application and generate a new API key that should start with NPLANNER.

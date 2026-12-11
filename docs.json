@@ -52,6 +52,31 @@
             ]
           },
           {
+            "group": "Projects",
+            "icon": "folder",
+            "pages": [
+              "api-reference/projects/list"
+            ]
+          },
+          {
+            "group": "Sections",
+            "icon": "table-columns",
+            "pages": [
+              "api-reference/sections/list",
+              "api-reference/sections/get",
+              "api-reference/sections/add"
+            ]
+          },
+          {
+            "group": "Tasks",
+            "icon": "square-check",
+            "pages": [
+              "api-reference/tasks/list",
+              "api-reference/tasks/add",
+              "api-reference/tasks/update"
+            ]
+          },
+          {
             "group": "Team Members",
             "icon": "user-group",
             "pages": [

@@ -1,0 +1,182 @@
+openapi: 3.0.3
+info:
+  title: NeetoPlanner Sections APIs
+  version: 1.0.0
+
+servers:
+  $ref: "../schemas/common.yaml#/v1_servers"
+
+tags:
+  - name: Sections
+    description: APIs to read and create sections in a project.
+
+paths:
+  /projects/{project_sid}/sections:
+    get:
+      summary: List sections
+      tags:
+        - Sections
+      description: >
+        Lists the sections of a project. Without `kind`, the list has only
+        active sections. Each section reports how many of its tasks are
+        completed. Works for any project in the workspace, including templates
+        and archived or trashed projects.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+        - in: query
+          name: kind
+          description: >
+            Which sections to list. `all` lists every section, including
+            archived and trashed sections. `archived` and `trashed` list only
+            those sections. Omit it to list active sections.
+          required: false
+          schema:
+            type: string
+            enum: [all, archived, trashed]
+        - $ref: "../schemas/common.yaml#/v1_page_number_param"
+        - $ref: "../schemas/common.yaml#/v1_page_size_param"
+      responses:
+        "200":
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/section.yaml#/components/schemas/section_list_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "404":
+          description: Not Found - The project does not exist in this workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Project does not exist."
+
+    post:
+      summary: Create a section
+      tags:
+        - Sections
+      description: >
+        Creates a section in an active project. The request acts for the team
+        member in `user_email`, who must have the Editor or Project admin role
+        in the project. In a template, they need the Manage templates
+        permission instead.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/section.yaml#/components/schemas/create_section_request"
+      responses:
+        "201":
+          description: Created - Section created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/section.yaml#/components/schemas/section_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "403":
+          $ref: "../schemas/common.yaml#/forbidden_response"
+        "404":
+          description: Not Found - The project does not exist or is archived or trashed, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: "User does not exist."
+        "422":
+          description: Unprocessable Entity - `user_email` or `section` is missing, the section name is invalid, or the body is not valid JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: "param is missing or the value is empty or invalid: user_email"
+                section_missing:
+                  summary: section or section name is missing
+                  value:
+                    error: "param is missing or the value is empty or invalid: section"
+                name_not_string:
+                  summary: Name is not a string
+                  value:
+                    error: "name must be a string."
+                name_blank:
+                  summary: Name is blank
+                  value:
+                    error: "Name can't be blank"
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: "Unprocessable entity"
+
+  /projects/{project_sid}/sections/{section_sid}:
+    get:
+      summary: Get section details
+      tags:
+        - Sections
+      description: >
+        Returns a section and its tasks. `page_number` and `page_size` page
+        through the tasks. Archived and trashed tasks are left out. You can get
+        any section of the project, including archived and trashed sections.
+        The tasks of an archived or trashed section are returned too.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+        - $ref: "../schemas/section.yaml#/section_sid_param"
+        - $ref: "../schemas/common.yaml#/v1_page_number_param"
+        - $ref: "../schemas/common.yaml#/v1_page_size_param"
+      responses:
+        "200":
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/section.yaml#/components/schemas/section_details_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "404":
+          description: Not Found - The project or the section does not exist
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                section_not_found:
+                  summary: Section not found
+                  value:
+                    error: "Section does not exist."

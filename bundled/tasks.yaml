@@ -1,0 +1,726 @@
+openapi: 3.0.3
+info:
+  title: NeetoPlanner Tasks APIs
+  version: 1.0.0
+servers:
+  - description: NeetoPlanner APIs
+    url: https://{your-subdomain}.neetoplanner.com/api/external/v1
+    variables:
+      your-subdomain:
+        default: spinkart
+        description: Replace **spinkart** with your [workspace's subdomain](/getting-started/workspace-subdomain).
+tags:
+  - name: Tasks
+    description: APIs to read, create and update tasks in a project.
+paths:
+  /projects/{project_sid}/tasks:
+    get:
+      summary: List tasks
+      tags:
+        - Tasks
+      description: |
+        Lists the tasks of a project, oldest first. Archived and trashed tasks are left out. Tasks in archived or trashed sections are included. To skip them, check `section.archived_at` and `section.trashed_at`. Use `kind` to list only completed or only pending tasks.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+        - in: query
+          name: kind
+          description: |
+            `pending` lists tasks that are not completed. `completed` lists completed tasks. Omit it to list both.
+          required: false
+          schema:
+            type: string
+            enum:
+              - pending
+              - completed
+        - $ref: '#/components/parameters/v1_page_number_param'
+        - $ref: '#/components/parameters/v1_page_size_param'
+      responses:
+        '200':
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/task_list_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '404':
+          description: Not Found - The project does not exist in this workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Project does not exist.
+    post:
+      summary: Create a task
+      tags:
+        - Tasks
+      description: |
+        Creates a task at the end of a section in an active project. The request acts for the team member in `user_email`, who becomes the creator of the task. They must have the Editor or Project admin role in the project. In a template, they need the Manage templates permission instead. Pass `external_idempotency_key` to make retries safe. If any field is invalid, no task is created.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/create_task_request'
+      responses:
+        '200':
+          description: OK - The project already has a task with this `external_idempotency_key`. The response is that task, and nothing is created or changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/created_task_response'
+        '201':
+          description: Created - Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/created_task_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '403':
+          $ref: '#/components/responses/forbidden_response'
+        '404':
+          description: Not Found - The project does not exist or is archived or trashed, `section_sid` is not an active section of the project, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: Project does not exist.
+                section_not_found:
+                  summary: Section not found
+                  value:
+                    error: Section does not exist.
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: User does not exist.
+        '422':
+          description: Unprocessable Entity - A required parameter is missing, a field is invalid, or the body is not valid JSON. No task is created.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: 'param is missing or the value is empty or invalid: user_email'
+                section_sid_missing:
+                  summary: section_sid or task is missing
+                  value:
+                    error: 'param is missing or the value is empty or invalid: section_sid'
+                task_empty:
+                  summary: task is empty or not an object
+                  value:
+                    error: 'param is missing or the value is empty or invalid: task'
+                name_blank:
+                  summary: Name is missing or blank
+                  value:
+                    error: Name can't be blank
+                name_too_long:
+                  summary: Name is too long
+                  value:
+                    error: Name is too long (maximum is 512 characters)
+                idempotency_key_too_long:
+                  summary: Idempotency key is too long
+                  value:
+                    error: External idempotency key is too long (maximum is 255 characters)
+                invalid_assignee:
+                  summary: Assignee is not an active project member
+                  value:
+                    error: Assignee must be an active member of this project.
+                invalid_due_date:
+                  summary: Due date is not in YYYY-MM-DD format
+                  value:
+                    error: due_date must be a valid date in YYYY-MM-DD format.
+                not_a_string:
+                  summary: assignee_email or due_date is not a string
+                  value:
+                    error: due_date must be a string or null.
+                invalid_tags:
+                  summary: tags is not an array of names
+                  value:
+                    error: tags must be an array of non-empty tag names.
+                unknown_tags:
+                  summary: A tag does not exist in the project
+                  value:
+                    error: 'Unknown project tags: launch and ops.'
+                no_assignee_field:
+                  summary: Project has no assignee field
+                  value:
+                    error: This project has no standard assignee field.
+                no_due_date_field:
+                  summary: Project has no due date field
+                  value:
+                    error: This project has no standard due-date field.
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: Unprocessable entity
+  /projects/{project_sid}/tasks/{handle}:
+    patch:
+      summary: Update a task
+      tags:
+        - Tasks
+      description: |
+        Updates the name, completion, assignee, due date or tags of a task. Only the fields you send change. Send `completed: true` to complete the task, or `completed: false` to reopen it. The request acts for the team member in `user_email`, who must have the Editor or Project admin role in the project. In a template, they need the Manage templates permission instead. If any field is invalid, nothing changes. You can also update archived and trashed tasks, and tasks in archived or trashed sections and projects. The `PUT` method works too.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+        - $ref: '#/components/parameters/task_handle_param'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/update_task_request'
+      responses:
+        '200':
+          description: OK - Task updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/task_response'
+              example:
+                metadata:
+                  organization:
+                    id: 28bdf8ef-c1f2-420b-941c-fc8ee6f8772d
+                    name: Spinkart
+                  project:
+                    sid: 82q78x3
+                    name: Product launch
+                    members_count: 6
+                    sections_count: 3
+                    is_template: false
+                    is_trashed: false
+                    is_archived: false
+                name: Publish the Q1 roadmap
+                completed: true
+                handle: 157
+                assigned_to:
+                  - member:
+                      name: Luna Smith
+                      email: luna@example.com
+                duedate: '2027-01-15'
+                tags:
+                  - Design
+                  - Urgent
+                section:
+                  sid: nyc4qau
+                  name: Launch checklist
+                  url: https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau
+                  archived_at: null
+                  trashed_at: null
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '403':
+          $ref: '#/components/responses/forbidden_response'
+        '404':
+          description: Not Found - The project or the task does not exist, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: Project does not exist.
+                task_not_found:
+                  summary: Task not found
+                  value:
+                    error: Task does not exist.
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: User does not exist.
+        '422':
+          description: Unprocessable Entity - A required parameter is missing, no field to change was sent, a field is invalid, or the body is not valid JSON. Nothing changes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: 'param is missing or the value is empty or invalid: user_email'
+                task_empty:
+                  summary: task is empty or not an object
+                  value:
+                    error: 'param is missing or the value is empty or invalid: task'
+                no_changes:
+                  summary: task is missing or has no field to change
+                  value:
+                    error: Pass at least one field to change.
+                name_blank:
+                  summary: Name is blank
+                  value:
+                    error: Name can't be blank
+                name_too_long:
+                  summary: Name is too long
+                  value:
+                    error: Name is too long (maximum is 512 characters)
+                invalid_assignee:
+                  summary: Assignee is not an active project member
+                  value:
+                    error: Assignee must be an active member of this project.
+                invalid_due_date:
+                  summary: Due date is not in YYYY-MM-DD format
+                  value:
+                    error: due_date must be a valid date in YYYY-MM-DD format.
+                not_a_string:
+                  summary: assignee_email or due_date is not a string
+                  value:
+                    error: assignee_email must be a string or null.
+                invalid_tags:
+                  summary: tags is not an array of names
+                  value:
+                    error: tags must be an array of non-empty tag names.
+                unknown_tags:
+                  summary: A tag does not exist in the project
+                  value:
+                    error: 'Unknown project tags: launch.'
+                no_assignee_field:
+                  summary: Project has no assignee field
+                  value:
+                    error: This project has no standard assignee field.
+                no_due_date_field:
+                  summary: Project has no due date field
+                  value:
+                    error: This project has no standard due-date field.
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: Unprocessable entity
+components:
+  parameters:
+    api_key_header:
+      in: header
+      name: X-Api-Key
+      description: Use the X-Api-Key header to provide your workspace API key. Refer to [Authentication](/getting-started/authentication) for more information.
+      required: true
+      schema:
+        type: string
+        default: your-api-key
+    accept_header:
+      in: header
+      name: Accept
+      description: Specifies the expected response format. Must be set to `application/json` for proper API communication.
+      required: true
+      schema:
+        type: string
+        enum:
+          - application/json
+        default: application/json
+    project_sid_param:
+      in: path
+      name: project_sid
+      description: Unique identifier (`sid`) of the project. Get it from the `sid` field of [List projects](/api-reference/projects/list), or from the project URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}`. For a template, the URL is `https://{your-subdomain}.neetoplanner.com/admin-panel/general/templates/{project_sid}`.
+      required: true
+      schema:
+        type: string
+        example: 82q78x3
+    v1_page_number_param:
+      in: query
+      name: page_number
+      description: Page of results to retrieve, starting from 1. Defaults to 1 when omitted. A page past the last one returns an empty list.
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    v1_page_size_param:
+      in: query
+      name: page_size
+      description: Number of results per page. Defaults to 30 when omitted. Values above 100 return 100 results per page.
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 30
+    task_handle_param:
+      in: path
+      name: handle
+      description: Number of the task. Get it from the `handle` field of [List tasks](/api-reference/tasks/list), or from the task URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}/tasks/{handle}`. In a template, the URL starts with `/admin-panel/general/templates/{project_sid}` instead of `/projects/{project_sid}`.
+      required: true
+      schema:
+        type: integer
+        example: 157
+  schemas:
+    organization:
+      type: object
+      description: Workspace the API key belongs to.
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 28bdf8ef-c1f2-420b-941c-fc8ee6f8772d
+        name:
+          type: string
+          example: Spinkart
+    project:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: Unique identifier of the project. Use it in the paths of the section and task APIs.
+          example: 82q78x3
+        name:
+          type: string
+          example: Product launch
+        members_count:
+          type: integer
+          description: Number of members in the project.
+          example: 6
+        sections_count:
+          type: integer
+          description: Number of sections in the project, including archived and trashed sections.
+          example: 3
+        is_template:
+          type: boolean
+          description: Whether the project is a template.
+          example: false
+        is_trashed:
+          type: boolean
+          description: Whether the project is in the trash.
+          example: false
+        is_archived:
+          type: boolean
+          description: Whether the project is archived.
+          example: false
+    project_metadata:
+      type: object
+      properties:
+        organization:
+          $ref: '#/components/schemas/organization'
+        project:
+          $ref: '#/components/schemas/project'
+    assignee:
+      type: object
+      properties:
+        member:
+          type: object
+          properties:
+            name:
+              type: string
+              example: Sam Smith
+            email:
+              type: string
+              format: email
+              example: sam@example.com
+    task:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Prepare the Q1 roadmap
+        completed:
+          type: boolean
+          description: Whether the task is completed.
+          example: false
+        handle:
+          type: integer
+          description: Number of the task. Use it with the project `sid` to update the task.
+          example: 157
+        assigned_to:
+          type: array
+          description: Team members the task is assigned to. Empty when the task is unassigned.
+          items:
+            $ref: '#/components/schemas/assignee'
+        duedate:
+          type: string
+          format: date
+          description: |
+            Due date in `YYYY-MM-DD` format, or `null` when the task has no due date. This is the date part of the stored due time. The NeetoPlanner app stores due times in UTC, so in time zones behind UTC this date can be one day later than the due date shown in the app. Due dates set through this API read back as sent.
+          nullable: true
+          example: '2026-12-31'
+        tags:
+          type: array
+          description: Names of the task's tags, in alphabetical order.
+          items:
+            type: string
+          example:
+            - Design
+    section:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: Unique identifier of the section.
+          example: nyc4qau
+        name:
+          type: string
+          example: Launch checklist
+        url:
+          type: string
+          description: Link to the section in NeetoPlanner. It uses your custom domain when one is set.
+          example: https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau
+        archived_at:
+          type: string
+          format: date-time
+          description: When the section was archived, or `null`.
+          nullable: true
+          example: null
+        trashed_at:
+          type: string
+          format: date-time
+          description: When the section was moved to the trash, or `null`.
+          nullable: true
+          example: null
+    task_with_section:
+      allOf:
+        - $ref: '#/components/schemas/task'
+        - type: object
+          properties:
+            section:
+              $ref: '#/components/schemas/section'
+    pagination:
+      type: object
+      properties:
+        total_records:
+          type: integer
+          description: Total number of records.
+        total_pages:
+          type: integer
+          description: Total number of pages available.
+        current_page_number:
+          type: integer
+          description: Current page number.
+        page_size:
+          type: integer
+          description: Number of records per page.
+    task_list_response:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/project_metadata'
+        tasks:
+          type: array
+          description: Tasks sorted by creation time, oldest first.
+          items:
+            $ref: '#/components/schemas/task_with_section'
+          example:
+            - name: Prepare the Q1 roadmap
+              completed: false
+              handle: 157
+              assigned_to:
+                - member:
+                    name: Sam Smith
+                    email: sam@example.com
+              duedate: '2026-12-31'
+              tags:
+                - Design
+              section:
+                sid: nyc4qau
+                name: Launch checklist
+                url: https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau
+                archived_at: null
+                trashed_at: null
+            - name: Book the venue
+              completed: false
+              handle: 158
+              assigned_to: []
+              duedate: null
+              tags: []
+              section:
+                sid: nyc4qau
+                name: Launch checklist
+                url: https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau
+                archived_at: null
+                trashed_at: null
+        pagination:
+          allOf:
+            - $ref: '#/components/schemas/pagination'
+          example:
+            total_records: 10
+            total_pages: 5
+            current_page_number: 5
+            page_size: 2
+    user_email:
+      type: string
+      format: email
+      description: |
+        Email of the team member this request acts for. NeetoPlanner records the change under this user and checks their role in the project. It must be an active team member of the workspace. Case and surrounding spaces are ignored.
+      example: oliver@example.com
+    create_task_request:
+      type: object
+      required:
+        - user_email
+        - task
+      properties:
+        user_email:
+          $ref: '#/components/schemas/user_email'
+        task:
+          type: object
+          required:
+            - name
+            - section_sid
+          properties:
+            name:
+              type: string
+              maxLength: 512
+              description: Name of the task. Up to 512 characters.
+              example: Prepare the Q1 roadmap
+            section_sid:
+              type: string
+              description: Unique identifier of an active section in the project. Get it from [List sections](/api-reference/sections/list).
+              example: nyc4qau
+            description:
+              type: string
+              description: Description of the task. HTML is accepted.
+              example: <p>Draft the roadmap for review.</p>
+            external_idempotency_key:
+              type: string
+              maxLength: 255
+              description: |
+                A string of up to 255 characters that identifies this task in your system, such as the ID of the event that triggered it. If the project already has a task created with this key, the API returns that task with status 200 and does not change it. This includes tasks that were later archived or moved to the trash, and tasks created through the NeetoPlanner MCP server with the same key. The same key in another project creates a separate task. An empty string counts as no key.
+              example: roadmap-2027-q1
+            assignee_email:
+              type: string
+              format: email
+              nullable: true
+              description: Email of an active member of the project to assign the task to. Omit it, or pass `null` or an empty string, to leave the task unassigned.
+              example: sam@example.com
+            due_date:
+              type: string
+              format: date
+              nullable: true
+              description: |
+                Due date in `YYYY-MM-DD` format. The task is due at the end of that day in the time zone of the team member in `user_email`, or in UTC when they have no time zone set. Pass `null` or an empty string to leave the task without a due date. If you omit it, the task has no due date, unless the project has Dependency mode turned on. Then the task is due at the end of the day the project was created, or at the end of today in a template.
+              example: '2026-12-31'
+            tags:
+              type: array
+              description: Names of existing tags in the project. Matching ignores case. The API does not create tags, so an unknown name returns an error.
+              items:
+                type: string
+              example:
+                - design
+    created_task_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '#/components/schemas/project_metadata'
+            id:
+              type: string
+              format: uuid
+              example: b6446fd6-05ef-415c-a5d4-cadaede73624
+            description:
+              type: string
+              description: Description of the task as HTML, or `null`.
+              nullable: true
+              example: <p>Draft the roadmap for review.</p>
+            url:
+              type: string
+              description: Link to the task in NeetoPlanner. It uses your custom domain when one is set.
+              example: https://spinkart.neetoplanner.com/projects/82q78x3/tasks/157
+        - $ref: '#/components/schemas/task_with_section'
+    update_task_request:
+      type: object
+      required:
+        - user_email
+        - task
+      properties:
+        user_email:
+          $ref: '#/components/schemas/user_email'
+        task:
+          type: object
+          description: Fields to change. Send at least one. Fields you leave out keep their current values.
+          properties:
+            name:
+              type: string
+              maxLength: 512
+              description: New name of the task. Up to 512 characters.
+              example: Publish the Q1 roadmap
+            completed:
+              type: boolean
+              description: Send `true` to complete the task, or `false` to reopen it.
+              example: true
+            assignee_email:
+              type: string
+              format: email
+              nullable: true
+              description: Email of an active member of the project. It replaces all current assignees. Pass `null` or an empty string to remove all assignees.
+              example: luna@example.com
+            due_date:
+              type: string
+              format: date
+              nullable: true
+              description: New due date in `YYYY-MM-DD` format. The task is due at the end of that day in the time zone of the team member in `user_email`, or in UTC when they have no time zone set. Pass `null` or an empty string to remove the due date.
+              example: '2027-01-15'
+            tags:
+              type: array
+              description: Names of existing tags in the project. They replace all current tags. Matching ignores case. Pass an empty array to remove all tags. The API does not create tags, so an unknown name returns an error.
+              items:
+                type: string
+              example:
+                - Design
+                - urgent
+    task_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '#/components/schemas/project_metadata'
+        - $ref: '#/components/schemas/task_with_section'
+  responses:
+    unauthorized_response:
+      description: Unauthorized - The API key is missing, invalid, expired, from another workspace, or from another Neeto product
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+          examples:
+            invalid_api_key:
+              summary: Missing or invalid API key
+              value:
+                error: Could not authenticate, invalid API Key
+            placeholder_api_key:
+              summary: API key left as your-api-key
+              value:
+                error: Your API key is currently set to 'your-api-key'. Please generate a new API key from the admin panel and try again. For detailed instructions on how to create a new API key, see https://help.neetoplanner.com/articles/api-keys.
+            wrong_product_api_key:
+              summary: API key from another Neeto product
+              value:
+                error: You are using an API key created in NeetoKb. Please go to the NeetoPlanner application and generate a new API key that should start with NPLANNER.
+    forbidden_response:
+      description: Forbidden - The team member in `user_email` is not allowed to make this change in the project
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Access denied. You are not authorized to perform this action.

@@ -1,0 +1,19 @@
+---
+title: "Create a task"
+openapi: "/bundled/tasks.yaml POST /projects/{project_sid}/tasks"
+---
+
+import SubdomainInfo from "/snippets/subdomain-info.mdx";
+
+<SubdomainInfo />
+
+An API key is not tied to a team member, so pass the email of the team member the request acts for in `user_email`. NeetoPlanner creates the task as that team member, records them as its creator, and checks their role in the project.
+
+## Retry safely
+
+Send `external_idempotency_key` when your integration may send the same request again, for example after a timeout. Use a value that stays the same across retries, such as the ID of the event that triggered the task.
+
+- The first request creates the task and returns `201`.
+- A later request with the same key in the same project returns that task with `200`. It does not create a second task or change the first one, even if the other fields differ. This is true even if that task has since been archived or moved to the trash.
+
+NeetoPlanner checks a retry as usual before it looks up the key. The retry still needs an active project, a `section_sid`, a team member in `user_email` who can create tasks, and fields of the right type. Otherwise it returns an error, not the existing task.

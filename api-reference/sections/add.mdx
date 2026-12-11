@@ -1,0 +1,10 @@
+---
+title: "Create a section"
+openapi: "/bundled/sections.yaml POST /projects/{project_sid}/sections"
+---
+
+import SubdomainInfo from "/snippets/subdomain-info.mdx";
+
+<SubdomainInfo />
+
+An API key is not tied to a team member, so pass the email of the team member the request acts for in `user_email`. NeetoPlanner creates the section as that team member and checks their role in the project.

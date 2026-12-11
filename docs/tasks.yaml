@@ -1,0 +1,333 @@
+openapi: 3.0.3
+info:
+  title: NeetoPlanner Tasks APIs
+  version: 1.0.0
+
+servers:
+  $ref: "../schemas/common.yaml#/v1_servers"
+
+tags:
+  - name: Tasks
+    description: APIs to read, create and update tasks in a project.
+
+paths:
+  /projects/{project_sid}/tasks:
+    get:
+      summary: List tasks
+      tags:
+        - Tasks
+      description: >
+        Lists the tasks of a project, oldest first. Archived and trashed tasks
+        are left out. Tasks in archived or trashed sections are included. To
+        skip them, check `section.archived_at` and `section.trashed_at`. Use
+        `kind` to list only completed or only pending tasks.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+        - in: query
+          name: kind
+          description: >
+            `pending` lists tasks that are not completed. `completed` lists
+            completed tasks. Omit it to list both.
+          required: false
+          schema:
+            type: string
+            enum: [pending, completed]
+        - $ref: "../schemas/common.yaml#/v1_page_number_param"
+        - $ref: "../schemas/common.yaml#/v1_page_size_param"
+      responses:
+        "200":
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/task.yaml#/components/schemas/task_list_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "404":
+          description: Not Found - The project does not exist in this workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Project does not exist."
+
+    post:
+      summary: Create a task
+      tags:
+        - Tasks
+      description: >
+        Creates a task at the end of a section in an active project. The
+        request acts for the team member in `user_email`, who becomes the
+        creator of the task. They must have the Editor or Project admin role in
+        the project. In a template, they need the Manage templates permission
+        instead. Pass `external_idempotency_key` to make retries safe. If any
+        field is invalid, no task is created.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/task.yaml#/components/schemas/create_task_request"
+      responses:
+        "201":
+          description: Created - Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/task.yaml#/components/schemas/created_task_response"
+        "200":
+          description: OK - The project already has a task with this `external_idempotency_key`. The response is that task, and nothing is created or changed.
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/task.yaml#/components/schemas/created_task_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "403":
+          $ref: "../schemas/common.yaml#/forbidden_response"
+        "404":
+          description: Not Found - The project does not exist or is archived or trashed, `section_sid` is not an active section of the project, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                section_not_found:
+                  summary: Section not found
+                  value:
+                    error: "Section does not exist."
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: "User does not exist."
+        "422":
+          description: Unprocessable Entity - A required parameter is missing, a field is invalid, or the body is not valid JSON. No task is created.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: "param is missing or the value is empty or invalid: user_email"
+                section_sid_missing:
+                  summary: section_sid or task is missing
+                  value:
+                    error: "param is missing or the value is empty or invalid: section_sid"
+                task_empty:
+                  summary: task is empty or not an object
+                  value:
+                    error: "param is missing or the value is empty or invalid: task"
+                name_blank:
+                  summary: Name is missing or blank
+                  value:
+                    error: "Name can't be blank"
+                name_too_long:
+                  summary: Name is too long
+                  value:
+                    error: "Name is too long (maximum is 512 characters)"
+                idempotency_key_too_long:
+                  summary: Idempotency key is too long
+                  value:
+                    error: "External idempotency key is too long (maximum is 255 characters)"
+                invalid_assignee:
+                  summary: Assignee is not an active project member
+                  value:
+                    error: "Assignee must be an active member of this project."
+                invalid_due_date:
+                  summary: Due date is not in YYYY-MM-DD format
+                  value:
+                    error: "due_date must be a valid date in YYYY-MM-DD format."
+                not_a_string:
+                  summary: assignee_email or due_date is not a string
+                  value:
+                    error: "due_date must be a string or null."
+                invalid_tags:
+                  summary: tags is not an array of names
+                  value:
+                    error: "tags must be an array of non-empty tag names."
+                unknown_tags:
+                  summary: A tag does not exist in the project
+                  value:
+                    error: "Unknown project tags: launch and ops."
+                no_assignee_field:
+                  summary: Project has no assignee field
+                  value:
+                    error: "This project has no standard assignee field."
+                no_due_date_field:
+                  summary: Project has no due date field
+                  value:
+                    error: "This project has no standard due-date field."
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: "Unprocessable entity"
+
+  /projects/{project_sid}/tasks/{handle}:
+    patch:
+      summary: Update a task
+      tags:
+        - Tasks
+      description: >
+        Updates the name, completion, assignee, due date or tags of a task.
+        Only the fields you send change. Send `completed: true` to complete the
+        task, or `completed: false` to reopen it. The request acts for the team
+        member in `user_email`, who must have the Editor or Project admin role
+        in the project. In a template, they need the Manage templates
+        permission instead. If any field is invalid, nothing changes. You can
+        also update archived and trashed tasks, and tasks in archived or
+        trashed sections and projects. The `PUT` method works too.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+        - $ref: "../schemas/task.yaml#/task_handle_param"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/task.yaml#/components/schemas/update_task_request"
+      responses:
+        "200":
+          description: OK - Task updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/task.yaml#/components/schemas/task_response"
+              example:
+                metadata:
+                  organization:
+                    id: "28bdf8ef-c1f2-420b-941c-fc8ee6f8772d"
+                    name: "Spinkart"
+                  project:
+                    sid: "82q78x3"
+                    name: "Product launch"
+                    members_count: 6
+                    sections_count: 3
+                    is_template: false
+                    is_trashed: false
+                    is_archived: false
+                name: "Publish the Q1 roadmap"
+                completed: true
+                handle: 157
+                assigned_to:
+                  - member:
+                      name: "Luna Smith"
+                      email: "luna@example.com"
+                duedate: "2027-01-15"
+                tags: ["Design", "Urgent"]
+                section:
+                  sid: "nyc4qau"
+                  name: "Launch checklist"
+                  url: "https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau"
+                  archived_at: null
+                  trashed_at: null
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "403":
+          $ref: "../schemas/common.yaml#/forbidden_response"
+        "404":
+          description: Not Found - The project or the task does not exist, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                task_not_found:
+                  summary: Task not found
+                  value:
+                    error: "Task does not exist."
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: "User does not exist."
+        "422":
+          description: Unprocessable Entity - A required parameter is missing, no field to change was sent, a field is invalid, or the body is not valid JSON. Nothing changes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: "param is missing or the value is empty or invalid: user_email"
+                task_empty:
+                  summary: task is empty or not an object
+                  value:
+                    error: "param is missing or the value is empty or invalid: task"
+                no_changes:
+                  summary: task is missing or has no field to change
+                  value:
+                    error: "Pass at least one field to change."
+                name_blank:
+                  summary: Name is blank
+                  value:
+                    error: "Name can't be blank"
+                name_too_long:
+                  summary: Name is too long
+                  value:
+                    error: "Name is too long (maximum is 512 characters)"
+                invalid_assignee:
+                  summary: Assignee is not an active project member
+                  value:
+                    error: "Assignee must be an active member of this project."
+                invalid_due_date:
+                  summary: Due date is not in YYYY-MM-DD format
+                  value:
+                    error: "due_date must be a valid date in YYYY-MM-DD format."
+                not_a_string:
+                  summary: assignee_email or due_date is not a string
+                  value:
+                    error: "assignee_email must be a string or null."
+                invalid_tags:
+                  summary: tags is not an array of names
+                  value:
+                    error: "tags must be an array of non-empty tag names."
+                unknown_tags:
+                  summary: A tag does not exist in the project
+                  value:
+                    error: "Unknown project tags: launch."
+                no_assignee_field:
+                  summary: Project has no assignee field
+                  value:
+                    error: "This project has no standard assignee field."
+                no_due_date_field:
+                  summary: Project has no due date field
+                  value:
+                    error: "This project has no standard due-date field."
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: "Unprocessable entity"

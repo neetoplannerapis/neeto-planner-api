@@ -1,0 +1,157 @@
+# Section sid path parameter
+section_sid_param:
+  in: path
+  name: section_sid
+  description: Unique identifier (`sid`) of the section. Get it from the `sid` field of [List sections](/api-reference/sections/list), or from the section URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}/tasks/sections/{section_sid}`. In a template, the URL starts with `/admin-panel/general/templates/{project_sid}` instead of `/projects/{project_sid}`.
+  required: true
+  schema:
+    type: string
+    example: "nyc4qau"
+
+components:
+  schemas:
+    # Section object structure
+    section:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: Unique identifier of the section.
+          example: "nyc4qau"
+        name:
+          type: string
+          example: "Launch checklist"
+        url:
+          type: string
+          description: Link to the section in NeetoPlanner. It uses your custom domain when one is set.
+          example: "https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau"
+        archived_at:
+          type: string
+          format: date-time
+          description: When the section was archived, or `null`.
+          nullable: true
+          example: null
+        trashed_at:
+          type: string
+          format: date-time
+          description: When the section was moved to the trash, or `null`.
+          nullable: true
+          example: null
+
+    # Section in the sections list
+    section_list_item:
+      allOf:
+        - $ref: '#/components/schemas/section'
+        - type: object
+          properties:
+            completed_tasks:
+              type: integer
+              description: Number of completed tasks in the section. Archived and trashed tasks are not counted.
+              example: 1
+
+    # Section list response structure
+    section_list_response:
+      type: object
+      properties:
+        metadata:
+          $ref: '../schemas/project.yaml#/components/schemas/project_metadata'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/section_list_item'
+          example:
+            - sid: "c4estsm"
+              name: "Website SEO and marketing"
+              url: "https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/c4estsm"
+              archived_at: null
+              trashed_at: null
+              completed_tasks: 0
+            - sid: "pzhcex4"
+              name: "Security audit preparedness"
+              url: "https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/pzhcex4"
+              archived_at: null
+              trashed_at: null
+              completed_tasks: 0
+            - sid: "nyc4qau"
+              name: "Launch checklist"
+              url: "https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau"
+              archived_at: null
+              trashed_at: null
+              completed_tasks: 1
+        pagination:
+          allOf:
+            - $ref: '../schemas/common.yaml#/components/schemas/pagination'
+          example:
+            total_records: 3
+            total_pages: 1
+            current_page_number: 1
+            page_size: 30
+
+    # Section details response structure
+    section_details_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '../schemas/project.yaml#/components/schemas/project_metadata'
+        - $ref: '#/components/schemas/section'
+        - type: object
+          properties:
+            tasks:
+              type: array
+              description: Tasks in the section, in their order within the section. Archived and trashed tasks are left out. The tasks of an archived or trashed section are included.
+              items:
+                $ref: '../schemas/task.yaml#/components/schemas/task'
+              example:
+                - name: "Prepare the Q1 roadmap"
+                  completed: false
+                  handle: 157
+                  assigned_to:
+                    - member:
+                        name: "Sam Smith"
+                        email: "sam@example.com"
+                  duedate: "2026-12-31"
+                  tags: ["Design"]
+                - name: "Book the venue"
+                  completed: false
+                  handle: 158
+                  assigned_to: []
+                  duedate: null
+                  tags: []
+            pagination:
+              description: Pagination of the `tasks` list.
+              allOf:
+                - $ref: '../schemas/common.yaml#/components/schemas/pagination'
+              example:
+                total_records: 2
+                total_pages: 1
+                current_page_number: 1
+                page_size: 30
+
+    # Create section response structure
+    section_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '../schemas/project.yaml#/components/schemas/project_metadata'
+        - $ref: '#/components/schemas/section'
+
+    # Create section request structure
+    create_section_request:
+      type: object
+      required:
+        - user_email
+        - section
+      properties:
+        user_email:
+          $ref: '../schemas/common.yaml#/user_email'
+        section:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+              description: Name of the section. It must be a string and cannot be blank.
+              example: "Launch checklist"

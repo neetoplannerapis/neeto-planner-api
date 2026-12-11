@@ -1,0 +1,260 @@
+# Task handle path parameter
+task_handle_param:
+  in: path
+  name: handle
+  description: Number of the task. Get it from the `handle` field of [List tasks](/api-reference/tasks/list), or from the task URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}/tasks/{handle}`. In a template, the URL starts with `/admin-panel/general/templates/{project_sid}` instead of `/projects/{project_sid}`.
+  required: true
+  schema:
+    type: integer
+    example: 157
+
+components:
+  schemas:
+    # Assignee of a task
+    assignee:
+      type: object
+      properties:
+        member:
+          type: object
+          properties:
+            name:
+              type: string
+              example: "Sam Smith"
+            email:
+              type: string
+              format: email
+              example: "sam@example.com"
+
+    # Task object structure
+    task:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "Prepare the Q1 roadmap"
+        completed:
+          type: boolean
+          description: Whether the task is completed.
+          example: false
+        handle:
+          type: integer
+          description: Number of the task. Use it with the project `sid` to update the task.
+          example: 157
+        assigned_to:
+          type: array
+          description: Team members the task is assigned to. Empty when the task is unassigned.
+          items:
+            $ref: '#/components/schemas/assignee'
+        duedate:
+          type: string
+          format: date
+          description: >
+            Due date in `YYYY-MM-DD` format, or `null` when the task has no due
+            date. This is the date part of the stored due time. The NeetoPlanner
+            app stores due times in UTC, so in time zones behind UTC this date
+            can be one day later than the due date shown in the app. Due dates
+            set through this API read back as sent.
+          nullable: true
+          example: "2026-12-31"
+        tags:
+          type: array
+          description: Names of the task's tags, in alphabetical order.
+          items:
+            type: string
+          example: ["Design"]
+
+    # Task with the section it belongs to
+    task_with_section:
+      allOf:
+        - $ref: '#/components/schemas/task'
+        - type: object
+          properties:
+            section:
+              $ref: '../schemas/section.yaml#/components/schemas/section'
+
+    # Task list response structure
+    task_list_response:
+      type: object
+      properties:
+        metadata:
+          $ref: '../schemas/project.yaml#/components/schemas/project_metadata'
+        tasks:
+          type: array
+          description: Tasks sorted by creation time, oldest first.
+          items:
+            $ref: '#/components/schemas/task_with_section'
+          example:
+            - name: "Prepare the Q1 roadmap"
+              completed: false
+              handle: 157
+              assigned_to:
+                - member:
+                    name: "Sam Smith"
+                    email: "sam@example.com"
+              duedate: "2026-12-31"
+              tags: ["Design"]
+              section:
+                sid: "nyc4qau"
+                name: "Launch checklist"
+                url: "https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau"
+                archived_at: null
+                trashed_at: null
+            - name: "Book the venue"
+              completed: false
+              handle: 158
+              assigned_to: []
+              duedate: null
+              tags: []
+              section:
+                sid: "nyc4qau"
+                name: "Launch checklist"
+                url: "https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau"
+                archived_at: null
+                trashed_at: null
+        pagination:
+          allOf:
+            - $ref: '../schemas/common.yaml#/components/schemas/pagination'
+          example:
+            total_records: 10
+            total_pages: 5
+            current_page_number: 5
+            page_size: 2
+
+    # Create task response structure
+    created_task_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '../schemas/project.yaml#/components/schemas/project_metadata'
+            id:
+              type: string
+              format: uuid
+              example: "b6446fd6-05ef-415c-a5d4-cadaede73624"
+            description:
+              type: string
+              description: Description of the task as HTML, or `null`.
+              nullable: true
+              example: "<p>Draft the roadmap for review.</p>"
+            url:
+              type: string
+              description: Link to the task in NeetoPlanner. It uses your custom domain when one is set.
+              example: "https://spinkart.neetoplanner.com/projects/82q78x3/tasks/157"
+        - $ref: '#/components/schemas/task_with_section'
+
+    # Update task response structure
+    task_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '../schemas/project.yaml#/components/schemas/project_metadata'
+        - $ref: '#/components/schemas/task_with_section'
+
+    # Create task request structure
+    create_task_request:
+      type: object
+      required:
+        - user_email
+        - task
+      properties:
+        user_email:
+          $ref: '../schemas/common.yaml#/user_email'
+        task:
+          type: object
+          required:
+            - name
+            - section_sid
+          properties:
+            name:
+              type: string
+              maxLength: 512
+              description: Name of the task. Up to 512 characters.
+              example: "Prepare the Q1 roadmap"
+            section_sid:
+              type: string
+              description: Unique identifier of an active section in the project. Get it from [List sections](/api-reference/sections/list).
+              example: "nyc4qau"
+            description:
+              type: string
+              description: Description of the task. HTML is accepted.
+              example: "<p>Draft the roadmap for review.</p>"
+            external_idempotency_key:
+              type: string
+              maxLength: 255
+              description: >
+                A string of up to 255 characters that identifies this task in
+                your system, such as the ID of the event that triggered it. If
+                the project already has a task created with this key, the API
+                returns that task with status 200 and does not change it. This
+                includes tasks that were later archived or moved to the trash,
+                and tasks created through the NeetoPlanner MCP server with the
+                same key. The same key in another project creates a separate
+                task. An empty string counts as no key.
+              example: "roadmap-2027-q1"
+            assignee_email:
+              type: string
+              format: email
+              nullable: true
+              description: Email of an active member of the project to assign the task to. Omit it, or pass `null` or an empty string, to leave the task unassigned.
+              example: "sam@example.com"
+            due_date:
+              type: string
+              format: date
+              nullable: true
+              description: >
+                Due date in `YYYY-MM-DD` format. The task is due at the end of
+                that day in the time zone of the team member in `user_email`, or
+                in UTC when they have no time zone set. Pass `null` or an empty
+                string to leave the task without a due date. If you omit it, the
+                task has no due date, unless the project has Dependency mode
+                turned on. Then the task is due at the end of the day the
+                project was created, or at the end of today in a template.
+              example: "2026-12-31"
+            tags:
+              type: array
+              description: Names of existing tags in the project. Matching ignores case. The API does not create tags, so an unknown name returns an error.
+              items:
+                type: string
+              example: ["design"]
+
+    # Update task request structure
+    update_task_request:
+      type: object
+      required:
+        - user_email
+        - task
+      properties:
+        user_email:
+          $ref: '../schemas/common.yaml#/user_email'
+        task:
+          type: object
+          description: Fields to change. Send at least one. Fields you leave out keep their current values.
+          properties:
+            name:
+              type: string
+              maxLength: 512
+              description: New name of the task. Up to 512 characters.
+              example: "Publish the Q1 roadmap"
+            completed:
+              type: boolean
+              description: Send `true` to complete the task, or `false` to reopen it.
+              example: true
+            assignee_email:
+              type: string
+              format: email
+              nullable: true
+              description: Email of an active member of the project. It replaces all current assignees. Pass `null` or an empty string to remove all assignees.
+              example: "luna@example.com"
+            due_date:
+              type: string
+              format: date
+              nullable: true
+              description: New due date in `YYYY-MM-DD` format. The task is due at the end of that day in the time zone of the team member in `user_email`, or in UTC when they have no time zone set. Pass `null` or an empty string to remove the due date.
+              example: "2027-01-15"
+            tags:
+              type: array
+              description: Names of existing tags in the project. They replace all current tags. Matching ignores case. Pass an empty array to remove all tags. The API does not create tags, so an unknown name returns an error.
+              items:
+                type: string
+              example: ["Design", "urgent"]

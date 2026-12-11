@@ -1,0 +1,513 @@
+openapi: 3.0.3
+info:
+  title: NeetoPlanner Sections APIs
+  version: 1.0.0
+servers:
+  - description: NeetoPlanner APIs
+    url: https://{your-subdomain}.neetoplanner.com/api/external/v1
+    variables:
+      your-subdomain:
+        default: spinkart
+        description: Replace **spinkart** with your [workspace's subdomain](/getting-started/workspace-subdomain).
+tags:
+  - name: Sections
+    description: APIs to read and create sections in a project.
+paths:
+  /projects/{project_sid}/sections:
+    get:
+      summary: List sections
+      tags:
+        - Sections
+      description: |
+        Lists the sections of a project. Without `kind`, the list has only active sections. Each section reports how many of its tasks are completed. Works for any project in the workspace, including templates and archived or trashed projects.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+        - in: query
+          name: kind
+          description: |
+            Which sections to list. `all` lists every section, including archived and trashed sections. `archived` and `trashed` list only those sections. Omit it to list active sections.
+          required: false
+          schema:
+            type: string
+            enum:
+              - all
+              - archived
+              - trashed
+        - $ref: '#/components/parameters/v1_page_number_param'
+        - $ref: '#/components/parameters/v1_page_size_param'
+      responses:
+        '200':
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/section_list_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '404':
+          description: Not Found - The project does not exist in this workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Project does not exist.
+    post:
+      summary: Create a section
+      tags:
+        - Sections
+      description: |
+        Creates a section in an active project. The request acts for the team member in `user_email`, who must have the Editor or Project admin role in the project. In a template, they need the Manage templates permission instead.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/create_section_request'
+      responses:
+        '201':
+          description: Created - Section created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/section_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '403':
+          $ref: '#/components/responses/forbidden_response'
+        '404':
+          description: Not Found - The project does not exist or is archived or trashed, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: Project does not exist.
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: User does not exist.
+        '422':
+          description: Unprocessable Entity - `user_email` or `section` is missing, the section name is invalid, or the body is not valid JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: 'param is missing or the value is empty or invalid: user_email'
+                section_missing:
+                  summary: section or section name is missing
+                  value:
+                    error: 'param is missing or the value is empty or invalid: section'
+                name_not_string:
+                  summary: Name is not a string
+                  value:
+                    error: name must be a string.
+                name_blank:
+                  summary: Name is blank
+                  value:
+                    error: Name can't be blank
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: Unprocessable entity
+  /projects/{project_sid}/sections/{section_sid}:
+    get:
+      summary: Get section details
+      tags:
+        - Sections
+      description: |
+        Returns a section and its tasks. `page_number` and `page_size` page through the tasks. Archived and trashed tasks are left out. You can get any section of the project, including archived and trashed sections. The tasks of an archived or trashed section are returned too.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+        - $ref: '#/components/parameters/section_sid_param'
+        - $ref: '#/components/parameters/v1_page_number_param'
+        - $ref: '#/components/parameters/v1_page_size_param'
+      responses:
+        '200':
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/section_details_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '404':
+          description: Not Found - The project or the section does not exist
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: Project does not exist.
+                section_not_found:
+                  summary: Section not found
+                  value:
+                    error: Section does not exist.
+components:
+  parameters:
+    api_key_header:
+      in: header
+      name: X-Api-Key
+      description: Use the X-Api-Key header to provide your workspace API key. Refer to [Authentication](/getting-started/authentication) for more information.
+      required: true
+      schema:
+        type: string
+        default: your-api-key
+    accept_header:
+      in: header
+      name: Accept
+      description: Specifies the expected response format. Must be set to `application/json` for proper API communication.
+      required: true
+      schema:
+        type: string
+        enum:
+          - application/json
+        default: application/json
+    project_sid_param:
+      in: path
+      name: project_sid
+      description: Unique identifier (`sid`) of the project. Get it from the `sid` field of [List projects](/api-reference/projects/list), or from the project URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}`. For a template, the URL is `https://{your-subdomain}.neetoplanner.com/admin-panel/general/templates/{project_sid}`.
+      required: true
+      schema:
+        type: string
+        example: 82q78x3
+    v1_page_number_param:
+      in: query
+      name: page_number
+      description: Page of results to retrieve, starting from 1. Defaults to 1 when omitted. A page past the last one returns an empty list.
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    v1_page_size_param:
+      in: query
+      name: page_size
+      description: Number of results per page. Defaults to 30 when omitted. Values above 100 return 100 results per page.
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 30
+    section_sid_param:
+      in: path
+      name: section_sid
+      description: Unique identifier (`sid`) of the section. Get it from the `sid` field of [List sections](/api-reference/sections/list), or from the section URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}/tasks/sections/{section_sid}`. In a template, the URL starts with `/admin-panel/general/templates/{project_sid}` instead of `/projects/{project_sid}`.
+      required: true
+      schema:
+        type: string
+        example: nyc4qau
+  schemas:
+    organization:
+      type: object
+      description: Workspace the API key belongs to.
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 28bdf8ef-c1f2-420b-941c-fc8ee6f8772d
+        name:
+          type: string
+          example: Spinkart
+    project:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: Unique identifier of the project. Use it in the paths of the section and task APIs.
+          example: 82q78x3
+        name:
+          type: string
+          example: Product launch
+        members_count:
+          type: integer
+          description: Number of members in the project.
+          example: 6
+        sections_count:
+          type: integer
+          description: Number of sections in the project, including archived and trashed sections.
+          example: 3
+        is_template:
+          type: boolean
+          description: Whether the project is a template.
+          example: false
+        is_trashed:
+          type: boolean
+          description: Whether the project is in the trash.
+          example: false
+        is_archived:
+          type: boolean
+          description: Whether the project is archived.
+          example: false
+    project_metadata:
+      type: object
+      properties:
+        organization:
+          $ref: '#/components/schemas/organization'
+        project:
+          $ref: '#/components/schemas/project'
+    section:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: Unique identifier of the section.
+          example: nyc4qau
+        name:
+          type: string
+          example: Launch checklist
+        url:
+          type: string
+          description: Link to the section in NeetoPlanner. It uses your custom domain when one is set.
+          example: https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau
+        archived_at:
+          type: string
+          format: date-time
+          description: When the section was archived, or `null`.
+          nullable: true
+          example: null
+        trashed_at:
+          type: string
+          format: date-time
+          description: When the section was moved to the trash, or `null`.
+          nullable: true
+          example: null
+    section_list_item:
+      allOf:
+        - $ref: '#/components/schemas/section'
+        - type: object
+          properties:
+            completed_tasks:
+              type: integer
+              description: Number of completed tasks in the section. Archived and trashed tasks are not counted.
+              example: 1
+    pagination:
+      type: object
+      properties:
+        total_records:
+          type: integer
+          description: Total number of records.
+        total_pages:
+          type: integer
+          description: Total number of pages available.
+        current_page_number:
+          type: integer
+          description: Current page number.
+        page_size:
+          type: integer
+          description: Number of records per page.
+    section_list_response:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/project_metadata'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/section_list_item'
+          example:
+            - sid: c4estsm
+              name: Website SEO and marketing
+              url: https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/c4estsm
+              archived_at: null
+              trashed_at: null
+              completed_tasks: 0
+            - sid: pzhcex4
+              name: Security audit preparedness
+              url: https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/pzhcex4
+              archived_at: null
+              trashed_at: null
+              completed_tasks: 0
+            - sid: nyc4qau
+              name: Launch checklist
+              url: https://spinkart.neetoplanner.com/projects/82q78x3/tasks/sections/nyc4qau
+              archived_at: null
+              trashed_at: null
+              completed_tasks: 1
+        pagination:
+          allOf:
+            - $ref: '#/components/schemas/pagination'
+          example:
+            total_records: 3
+            total_pages: 1
+            current_page_number: 1
+            page_size: 30
+    user_email:
+      type: string
+      format: email
+      description: |
+        Email of the team member this request acts for. NeetoPlanner records the change under this user and checks their role in the project. It must be an active team member of the workspace. Case and surrounding spaces are ignored.
+      example: oliver@example.com
+    create_section_request:
+      type: object
+      required:
+        - user_email
+        - section
+      properties:
+        user_email:
+          $ref: '#/components/schemas/user_email'
+        section:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+              description: Name of the section. It must be a string and cannot be blank.
+              example: Launch checklist
+    section_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '#/components/schemas/project_metadata'
+        - $ref: '#/components/schemas/section'
+    assignee:
+      type: object
+      properties:
+        member:
+          type: object
+          properties:
+            name:
+              type: string
+              example: Sam Smith
+            email:
+              type: string
+              format: email
+              example: sam@example.com
+    task:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Prepare the Q1 roadmap
+        completed:
+          type: boolean
+          description: Whether the task is completed.
+          example: false
+        handle:
+          type: integer
+          description: Number of the task. Use it with the project `sid` to update the task.
+          example: 157
+        assigned_to:
+          type: array
+          description: Team members the task is assigned to. Empty when the task is unassigned.
+          items:
+            $ref: '#/components/schemas/assignee'
+        duedate:
+          type: string
+          format: date
+          description: |
+            Due date in `YYYY-MM-DD` format, or `null` when the task has no due date. This is the date part of the stored due time. The NeetoPlanner app stores due times in UTC, so in time zones behind UTC this date can be one day later than the due date shown in the app. Due dates set through this API read back as sent.
+          nullable: true
+          example: '2026-12-31'
+        tags:
+          type: array
+          description: Names of the task's tags, in alphabetical order.
+          items:
+            type: string
+          example:
+            - Design
+    section_details_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '#/components/schemas/project_metadata'
+        - $ref: '#/components/schemas/section'
+        - type: object
+          properties:
+            tasks:
+              type: array
+              description: Tasks in the section, in their order within the section. Archived and trashed tasks are left out. The tasks of an archived or trashed section are included.
+              items:
+                $ref: '#/components/schemas/task'
+              example:
+                - name: Prepare the Q1 roadmap
+                  completed: false
+                  handle: 157
+                  assigned_to:
+                    - member:
+                        name: Sam Smith
+                        email: sam@example.com
+                  duedate: '2026-12-31'
+                  tags:
+                    - Design
+                - name: Book the venue
+                  completed: false
+                  handle: 158
+                  assigned_to: []
+                  duedate: null
+                  tags: []
+            pagination:
+              description: Pagination of the `tasks` list.
+              allOf:
+                - $ref: '#/components/schemas/pagination'
+              example:
+                total_records: 2
+                total_pages: 1
+                current_page_number: 1
+                page_size: 30
+  responses:
+    unauthorized_response:
+      description: Unauthorized - The API key is missing, invalid, expired, from another workspace, or from another Neeto product
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+          examples:
+            invalid_api_key:
+              summary: Missing or invalid API key
+              value:
+                error: Could not authenticate, invalid API Key
+            placeholder_api_key:
+              summary: API key left as your-api-key
+              value:
+                error: Your API key is currently set to 'your-api-key'. Please generate a new API key from the admin panel and try again. For detailed instructions on how to create a new API key, see https://help.neetoplanner.com/articles/api-keys.
+            wrong_product_api_key:
+              summary: API key from another Neeto product
+              value:
+                error: You are using an API key created in NeetoKb. Please go to the NeetoPlanner application and generate a new API key that should start with NPLANNER.
+    forbidden_response:
+      description: Forbidden - The team member in `user_email` is not allowed to make this change in the project
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Access denied. You are not authorized to perform this action.
