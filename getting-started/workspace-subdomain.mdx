@@ -1,6 +1,6 @@
 ---
 title: "Workspace subdomain"
-description: "Learn how to find your workspace subdomain."
+description: "Find your NeetoPlanner workspace subdomain and use it in API requests."
 ---
 
 ## What is a subdomain?
@@ -13,53 +13,75 @@ https://spinkart.neetoplanner.com
 
 **spinkart** is the subdomain.
 
-This subdomain is crucial for making API requests, as it identifies your specific workspace within NeetoPlanner.
+The subdomain tells NeetoPlanner which workspace a request is for, so every API request needs it.
 
-## Step-by-step instructions
+## Find your subdomain
 
 <Steps>
-  <Step title="Locate your workspace URL">
-    You can usually find this in your browser's address bar when logged into your workspace.
+  <Step title="Open your workspace">
+    Sign in to NeetoPlanner and look at the URL in your browser's address bar.
 
     Example:
     ```
-    https://your-subdomain.neetoplanner.com
+    https://your-subdomain.neetoplanner.com/projects
     ```
   </Step>
 
-  <Step title="Identify the main domain">
-    Our main domain is: `neetoplanner.com`
+  <Step title="Find the main domain">
+    The main domain is `neetoplanner.com`.
   </Step>
 
-  <Step title="Extract the part before the main domain">
-    Everything before `neetoplanner.com` is your subdomain.
+  <Step title="Take the part before the main domain">
+    Everything before `.neetoplanner.com` is your subdomain.
 
     **Example:**
-    - URL: `https://green-earth.neetoplanner.com`
+    - URL: `https://green-earth.neetoplanner.com/projects`
     - Subdomain: `green-earth`
   </Step>
 </Steps>
 
-## Using Your Subdomain in API Requests
+## Use your subdomain in API requests
 
-Once you've identified your subdomain, you'll use it in all API requests. The base URL format is:
+Put your subdomain at the start of the base URL. Projects, sections and tasks use:
+
+```
+https://{your-subdomain}.neetoplanner.com/api/external/v1
+```
+
+Team members use:
 
 ```
 https://{your-subdomain}.neetoplanner.com/api/external/v2
 ```
 
-For example, if your subdomain is `mycompany`, your API base URL would be:
+For example, if your subdomain is `acmecorp`, you list projects with:
 
 ```
-https://mycompany.neetoplanner.com/api/external/v2
+https://acmecorp.neetoplanner.com/api/external/v1/projects
 ```
 
-## Common Examples
+<Note>
+  **Custom domains:** If your workspace uses a custom domain, your
+  `neetoplanner.com` subdomain still works for API requests. Requests sent to
+  the custom domain also work. Either way, the `url` fields in responses point
+  to your custom domain.
+</Note>
 
-Here are some common subdomain patterns:
+## When the subdomain is wrong
 
-| Type       | Example URL                                  | Subdomain        |
-| ---------- | -------------------------------------------- | ---------------- |
-| Company    | `https://acmecorp.neetoplanner.com`       | `acmecorp`       |
-| Department | `https://marketing.neetoplanner.com`      | `marketing`      |
-| Project    | `https://product-launch.neetoplanner.com` | `product-launch` |
+- **The subdomain is still `spinkart`.** The API playground fills in `spinkart`
+  as the subdomain and `your-api-key` as the API key. While the key is still
+  `your-api-key`, you get the `401` described in
+  [Authentication](/getting-started/authentication#error-responses). Once you
+  enter your own key, requests to `spinkart` get a `422` response that asks you
+  to use your own subdomain:
+
+  ```json
+  {
+    "error": "Your subdomain is currently set to 'spinkart'. Please change it to your workspace's subdomain and try again."
+  }
+  ```
+
+- **The subdomain does not belong to any workspace.** NeetoPlanner does not
+  return JSON. It redirects the request (`302 Found`) to a NeetoAuth error page.
+  If your client follows the redirect, you get an HTML page instead of JSON.

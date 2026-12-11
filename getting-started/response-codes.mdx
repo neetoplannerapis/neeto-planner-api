@@ -1,87 +1,133 @@
 ---
 title: "HTTP response codes"
-description: "Learn about the HTTP status codes returned by the API."
+description: "Learn about the HTTP status codes and error bodies the NeetoPlanner API returns."
 ---
 
 ## Success codes
 
-<ResponseField name='200 OK'>
-  The request was successful and the server returned the requested data.
+<ResponseField name="200 OK">
+  The request succeeded. Returned for reads, for updating a task or a team
+  member, and for creating a task with an `external_idempotency_key` that an
+  earlier task in the same project already used. In that last case, the
+  response has the existing task and no new task is created.
 </ResponseField>
 
-<ResponseField name='201 Created'>
-  The request was successful and a new resource was created. Returned for POST requests that create new resources.
+<ResponseField name="201 Created">
+  A new resource was created. Returned when you create a section or a task, or add team
+  members.
 </ResponseField>
 
-<ResponseField name='204 No Content'>
-  The request was successful but there is no content to return. Typically returned for DELETE operations.
+<ResponseField name="204 No Content">
+  The request succeeded and there is no body. Returned when you remove a team
+  member.
 </ResponseField>
 
 ## Error codes
 
-<ResponseField name='400 Bad Request'>
-  There was an issue with the request. This usually indicates malformed JSON,
-  missing required parameters, or invalid parameter values.
+<ResponseField name="401 Unauthorized">
+  The API key is missing, invalid, expired or from another workspace. See
+  [Authentication](/getting-started/authentication#error-responses) for the
+  messages.
 </ResponseField>
 
-<ResponseField name='401 Unauthorized'>
-  The request needs to be authenticated. This typically means:
-  - Missing API key.
-  - Invalid API key.
-  - Expired API key.
+<ResponseField name="403 Forbidden">
+  The team member named in `user_email` is not allowed to make this change, for
+  example because they are not a member of the project.
+
+  ```json
+  {
+    "error": "Access denied. You are not authorized to perform this action."
+  }
+  ```
+
+  If your workspace allows access only from specific IP addresses, requests from
+  other addresses also get `403`. That response is plain text, not JSON.
 </ResponseField>
 
-<ResponseField name='403 Forbidden'>
-  An operation was not allowed. This could mean:
-  - Insufficient permissions for the requested action.
-  - Attempting to access a resource you don't own.
-  - API key doesn't have the required scope.
+<ResponseField name="404 Not Found">
+  The resource or URL does not exist. The message names what was not found:
+  - A project `sid`, section `sid` or task `handle` that does not exist in the
+    workspace, for example `"Project does not exist."`.
+  - When you create a section or a task, a project that is archived or in the
+    trash: `"Project does not exist."`.
+  - A `user_email` that does not belong to an active team member:
+    `"User does not exist."`.
+  - A team member ID that does not exist: `"User does not exist."`.
+  - A URL that matches no endpoint: `"Not Found"`. Without
+    `Accept: application/json`, this is an HTML page instead.
 </ResponseField>
 
-<ResponseField name='404 Not Found'>
-  The requested URL or resource was not found. This could indicate:
-  - Incorrect endpoint URL.
-  - Resource ID doesn't exist.
-  - Workspace subdomain is incorrect.
+<ResponseField name="406 Not Acceptable">
+  Returned by the team members endpoints when the `Accept` header asks for a
+  format other than JSON. Send `Accept: application/json`.
+
+  ```json
+  {
+    "error": "This API only supports JSON format"
+  }
+  ```
 </ResponseField>
 
-<ResponseField name='422 Unprocessable entity'>
-  The given request could not be processed by the server due to malformed
-  request. Check the request body once again.
+<ResponseField name="422 Unprocessable Entity">
+  The request could not be processed. This covers:
+  - A missing required parameter, for example
+    `"param is missing or the value is empty or invalid: user_email"`.
+  - An invalid value, for example
+    `"due_date must be a valid date in YYYY-MM-DD format."`.
+  - A record that fails validation, for example `"Name can't be blank"`.
+  - A request body that is not valid JSON: `"Unprocessable entity"`.
+  - A request URL that still uses the placeholder subdomain `spinkart` (with an
+    API key other than `your-api-key`).
 </ResponseField>
 
-<ResponseField name='429 Too Many Requests'>
-  Rate limit exceeded. Try again after some time.
+<ResponseField name="429 Too Many Requests">
+  Too many requests came from your IP address in a short time. Wait for the
+  number of seconds in the `Retry-After` header, then try again.
+
+  ```json
+  {
+    "error": "Too many requests. You've made too many requests in a short period of time. Please wait a few minutes and try again. If this keeps happening, contact support@neeto.com."
+  }
+  ```
+
+  Sending more than 5 update requests with an `email` for the same team member
+  within an hour also gets `429`, with
+  `"Too many email change requests for this team member. Please try again in an hour."`.
+  This response has no `Retry-After` header.
 </ResponseField>
 
 ## Server error codes
 
-<ResponseField name='500 Internal Server Error'>
-  An unexpected error occurred on the server. If this persists, please contact
-  support.
-</ResponseField>
-
-<ResponseField name='501 Not Implemented'>
-  The server does not support the functionality required to fulfill the request.
+<ResponseField name="500 Internal Server Error">
+  Something went wrong on NeetoPlanner's side. The body is
+  `{"error": "Something went wrong!"}`. If this keeps happening, contact
+  [support@neetoplanner.com](mailto:support@neetoplanner.com).
 </ResponseField>
 
 ## Error response format
 
-When an error occurs, the API returns a JSON response with error details:
+Error responses are JSON objects with one `error` field when you send
+`Accept: application/json`:
 
-```json 401 Unauthorized
+```json 404 Not Found
 {
-  "error": "Could not authenticate, invalid API Key"
+  "error": "Task does not exist."
 }
 ```
 
-<ResponseField name='error' type='string'>
+<ResponseField name="error" type="string">
   A human-readable error message.
 </ResponseField>
 
+<Note>
+  Send `Accept: application/json` with every request so error responses are
+  JSON. Two responses are never JSON. A `403` caused by an IP restriction is
+  plain text. A request to a subdomain that does not belong to any workspace is
+  redirected (`302 Found`) to an error page. See
+  [Workspace subdomain](/getting-started/workspace-subdomain#when-the-subdomain-is-wrong).
+</Note>
+
 <Tip>
-  When debugging API issues, the HTTP status
-  code often provides
-  the first clue about what went wrong. Start by checking the status code before
-  diving into the response body.
+  When debugging an API issue, check the status code first. It usually tells you
+  what went wrong before you read the response body.
 </Tip>

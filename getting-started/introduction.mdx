@@ -1,18 +1,76 @@
 ---
-title: "Introduction"
-description: "Welcome to the NeetoPlanner API documentation."
+title: "NeetoPlanner API"
+sidebarTitle: "Introduction"
+description: "Read and change the projects, sections and tasks in your NeetoPlanner workspace, and manage its team members."
 ---
 
-The NeetoPlanner API is organized around REST principles and uses standard HTTP response codes. All API endpoints return JSON responses and require authentication.
+The NeetoPlanner API lets your own code work with a NeetoPlanner workspace. It
+follows REST conventions, sends and receives JSON, and uses standard HTTP
+response codes. Every request needs an API key.
 
-Before you start with NeetoPlanner APIs you will need the following:
+## What you can do
 
-1. [Workspace subdomain](/getting-started/workspace-subdomain).
-2. [API key](/getting-started/authentication).
+| Resource     | Operations                                                                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Projects     | [List projects](/api-reference/projects/list)                                                                                                                |
+| Sections     | [List sections](/api-reference/sections/list), [get section details with its tasks](/api-reference/sections/get), [create a section](/api-reference/sections/add) |
+| Tasks        | [List tasks](/api-reference/tasks/list), [create a task](/api-reference/tasks/add), [update a task](/api-reference/tasks/update)                               |
+| Team members | [List](/api-reference/team-members/list), [add](/api-reference/team-members/add), [get](/api-reference/team-members/get), [update](/api-reference/team-members/update) and [remove](/api-reference/team-members/remove) team members |
 
-## Rate Limiting
+Sections and tasks belong to a project, so their paths are nested under it:
+`/projects/{project_sid}/sections` and `/projects/{project_sid}/tasks`. Inside
+a project, a section is identified by its own `sid`, and a task by its numeric
+`handle`.
 
-API requests are subject to rate limiting to ensure fair use. If you exceed the rate limit, you'll receive a 429 response. If you encounter this error try again after some time.
+## Base URLs
+
+Projects, sections and tasks use version 1 of the API:
+
+```
+https://{your-subdomain}.neetoplanner.com/api/external/v1
+```
+
+Team members use version 2:
+
+```
+https://{your-subdomain}.neetoplanner.com/api/external/v2
+```
+
+For example, this request lists the projects in the `acmecorp` workspace:
+
+```bash
+curl https://acmecorp.neetoplanner.com/api/external/v1/projects \
+  --header 'X-Api-Key: your-api-key' \
+  --header 'Accept: application/json'
+```
+
+## Before you start
+
+You need two things:
+
+1. Your [workspace subdomain](/getting-started/workspace-subdomain).
+2. An [API key](/getting-started/authentication).
+
+## Rate limiting
+
+NeetoPlanner limits how many requests one IP address can send in a period of
+time. If you go over the limit, you get a `429 Too Many Requests` response with
+a `Retry-After` header that gives the number of seconds to wait. Wait that long,
+then send the request again.
+
+## Other ways to work with NeetoPlanner
+
+<CardGroup cols={2}>
+  <Card title="CLI" icon="rectangle-terminal" href="/cli/introduction">
+    Work with projects, sections and tasks from your terminal with the
+    `neetoplanner` command. It signs in through your browser, so you do not
+    need an API key.
+  </Card>
+  <Card title="MCP server" icon="plug" href="/mcp/introduction">
+    Connect Claude, ChatGPT, Cursor and other AI assistants to NeetoPlanner
+    through the hosted MCP server.
+  </Card>
+</CardGroup>
 
 ## Need help?
 

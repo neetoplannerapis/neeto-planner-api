@@ -1,46 +1,85 @@
 ---
 title: "Authentication"
-description: "Learn how to authenticate your requests to the NeetoPlanner API using API keys."
+description: "Create a NeetoPlanner API key and use it to authenticate your API requests."
 ---
 
-### Generating an API Key
+Every API request needs an API key in the `X-Api-Key` header. API keys belong
+to a workspace, so a key works only with the workspace it was created in.
 
-To use the NeetoPlanner APIs, you must first generate an API key.
-[Learn how to generate your API key here.](https://help.neetoplanner.com/articles/api-keys)
+## Generate an API key
 
-### Making authenticated API requests
+You need a role with the **Manage API keys** permission. The **Admin** role has it.
 
-To authenticate your API requests, include a valid API key in the X-Api-Key header.
+1. In NeetoPlanner, click **Admin panel** in the sidebar, then click **API keys**.
+2. Click **Add API key**. The **Add new API key** pane opens.
+3. Enter a **Name** for the key. You can also add **Notes**.
+4. Under **Token expiration**, choose **7 days**, **30 days**, **90 days**,
+   **1 year**, **No expiration** or **Custom**. **30 days** is selected by
+   default. For **Custom**, pick an **Expiry date**.
+5. Click **Save changes**.
+6. Copy the key from the **API keys** list using the copy icon. The key stays in
+   the list, so you can copy it again later.
+
+NeetoPlanner API keys start with `NPLANNER-`.
+
+[Learn more about API keys in the help center.](https://help.neetoplanner.com/articles/api-keys)
+
+<Note>
+  The [CLI](/cli/authentication) and the [MCP server](/mcp/authentication) have
+  their own ways to sign in. This page covers the REST API.
+</Note>
+
+## Make an authenticated request
+
+Send the key in the `X-Api-Key` header of every request:
 
 ```bash
-curl https://{your-subdomain}.neetoplanner.com/api/external/v2/example-endpoint \
+curl https://{your-subdomain}.neetoplanner.com/api/external/v1/projects \
   --header 'X-Api-Key: your-api-key' \
-  --header 'Content-Type: application/json'
+  --header 'Accept: application/json'
 ```
 
-### Header Format
-
-Include your API key in the `X-Api-Key` header of every request:
+## Header format
 
 ```http
-X-Api-Key: your_api_key_here
+X-Api-Key: your-api-key
 ```
 
-<Tip>
-  Generate separate API keys for different workspaces. An API key generated in
-  one workspace will not work in another.
-</Tip>
-
 <Warning>
-  API keys provide access to sensitive data. Treat them like passwords and
+  API keys give access to your workspace's data. Treat them like passwords and
   follow security best practices.
 </Warning>
 
-## Error Responses
+## What an API key can do
+
+An API key acts for the whole workspace, not for one person.
+
+- **Reading:** A key can read every project, section and task in the workspace,
+  including projects that the person who created the key is not a member of.
+- **Writing:** Creating a section, creating a task and updating a task need a
+  `user_email` parameter. NeetoPlanner makes the change as that team member:
+  - The email must belong to an active team member of the workspace. If it does
+    not, you get `404` with `"User does not exist."`.
+  - That member's project permissions apply. If they are not allowed to make
+    the change, for example because they are not a member of the project, you
+    get `403` with `"Access denied. You are not authorized to perform this action."`.
+  - Activity, notifications and automation rules treat that member as the
+    person who made the change.
+
+## Expiry and deletion
+
+A key stops working when it expires. The **Status** column of the **API keys**
+list shows whether a key is **Active** or **Expired**. To change when a key
+expires, click **Edit** in the key's menu and choose a new **Token expiration**.
+
+To revoke a key, click **Delete** in the key's menu. Deleting a key cannot be
+undone, and requests that use it are rejected from then on.
+
+## Error responses
 
 ### 401 Unauthorized
 
-If your API key is missing, invalid, or expired, you'll receive a 401 error:
+A missing, invalid or expired API key, or a key from another workspace, gets a `401` response:
 
 ```json
 {
@@ -48,17 +87,43 @@ If your API key is missing, invalid, or expired, you'll receive a 401 error:
 }
 ```
 
-### Common Authentication Issues
+Two cases get a more specific message, still with status `401`:
+
+- **The key is still the placeholder `your-api-key`:**
+
+  ```json
+  {
+    "error": "Your API key is currently set to 'your-api-key'. Please generate a new API key from the admin panel and try again. For detailed instructions on how to create a new API key, see https://help.neetoplanner.com/articles/api-keys."
+  }
+  ```
+
+- **The key starts with another Neeto product's prefix**, for example `NKB-`
+  for NeetoKB. The message names that product and says that NeetoPlanner keys
+  start with `NPLANNER`:
+
+  ```json
+  {
+    "error": "You are using an API key created in NeetoKb. Please go to the NeetoPlanner application and generate a new API key that should start with NPLANNER."
+  }
+  ```
+
+### Common authentication issues
 
 <AccordionGroup>
-  <Accordion title='Invalid API key'>
-    **Problem**: API key is missing or invalid. <br />
-    **Solution**: Verify your API key is correct and hasn't been revoked/expired.
+  <Accordion title="Invalid API key">
+    **Problem**: The API key is missing, mistyped, expired or deleted. <br />
+    **Solution**: Copy the key again from **Admin panel** > **API keys** and
+    check its **Status**. Create a new key if it has expired or was deleted.
   </Accordion>
-  <Accordion title='Incorrect workspace subdomain'>
-    **Problem**: Subdomain is left as the default value (**spinkart**) or
-    incorrect. <br />
-    **Solution**: Verify your subdomain name is properly added in the request
-    URL.
+  <Accordion title="Key from another workspace">
+    **Problem**: The key was created in a different workspace. <br />
+    **Solution**: Create a key in the workspace whose subdomain is in the
+    request URL.
+  </Accordion>
+  <Accordion title="Incorrect workspace subdomain">
+    **Problem**: The subdomain is left as the default value (**spinkart**) or is
+    wrong. <br />
+    **Solution**: Put your own subdomain in the request URL. See
+    [Workspace subdomain](/getting-started/workspace-subdomain).
   </Accordion>
 </AccordionGroup>
