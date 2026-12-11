@@ -110,7 +110,10 @@
             "icon": "terminal",
             "pages": [
               "cli-reference/overview",
-              "cli-reference/team-members",
+              "cli-reference/projects",
+              "cli-reference/sections",
+              "cli-reference/tasks",
+              "cli-reference/config",
               "cli-reference/utility"
             ]
           }

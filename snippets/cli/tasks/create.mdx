@@ -1,0 +1,9 @@
+| Flag | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `--assignee` | `string` |  |  | Email of the project member to assign |
+| `--description` | `string` |  |  | Task description |
+| `--due` | `string` |  |  | Due date (YYYY-MM-DD; empty skips the dependency mode default) |
+| `--idempotency-key` | `string` |  |  | Stable event key to reuse when retrying creation |
+| `--project` | `string` |  |  | Project SID (defaults to NEETOPLANNER_PROJECT or the saved default) |
+| `--section` | `string` |  |  | Section SID |
+| `--tags` | `stringSlice` |  | `[]` | Existing project tag names, separated by commas |

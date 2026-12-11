@@ -1,5 +1,23 @@
 [
   {
+    "command": "neetoplanner config",
+    "description": "Manage CLI preferences",
+    "subcommands": [
+      {
+        "command": "neetoplanner config get",
+        "description": "Show a preference"
+      },
+      {
+        "command": "neetoplanner config set",
+        "description": "Set a preference"
+      },
+      {
+        "command": "neetoplanner config unset",
+        "description": "Clear a preference"
+      }
+    ]
+  },
+  {
     "command": "neetoplanner doctor",
     "description": "Check CLI health and connectivity"
   },
@@ -16,6 +34,117 @@
         "type": "bool",
         "default": "false",
         "description": "Sign out of every saved subdomain"
+      }
+    ]
+  },
+  {
+    "command": "neetoplanner projects",
+    "description": "Manage projects",
+    "subcommands": [
+      {
+        "command": "neetoplanner projects list",
+        "description": "List projects",
+        "flags": [
+          {
+            "name": "all",
+            "type": "bool",
+            "default": "false",
+            "description": "List all projects regardless of kind"
+          },
+          {
+            "name": "archived",
+            "type": "bool",
+            "default": "false",
+            "description": "List archived projects"
+          },
+          {
+            "name": "page",
+            "type": "int",
+            "default": "0",
+            "description": "Page number"
+          },
+          {
+            "name": "page-size",
+            "type": "int",
+            "default": "0",
+            "description": "Items per page (max 100)"
+          },
+          {
+            "name": "template",
+            "type": "bool",
+            "default": "false",
+            "description": "List template projects"
+          },
+          {
+            "name": "trashed",
+            "type": "bool",
+            "default": "false",
+            "description": "List trashed projects"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "command": "neetoplanner sections",
+    "description": "Manage sections",
+    "subcommands": [
+      {
+        "command": "neetoplanner sections create",
+        "description": "Create a section in a project",
+        "flags": [
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          }
+        ]
+      },
+      {
+        "command": "neetoplanner sections list",
+        "description": "List sections in a project",
+        "flags": [
+          {
+            "name": "archived",
+            "type": "bool",
+            "default": "false",
+            "description": "List archived sections"
+          },
+          {
+            "name": "page",
+            "type": "int",
+            "default": "0",
+            "description": "Page number"
+          },
+          {
+            "name": "page-size",
+            "type": "int",
+            "default": "0",
+            "description": "Items per page (max 100)"
+          },
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          },
+          {
+            "name": "trashed",
+            "type": "bool",
+            "default": "false",
+            "description": "List trashed sections"
+          }
+        ]
+      },
+      {
+        "command": "neetoplanner sections show",
+        "description": "View a particular section in a project",
+        "flags": [
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          }
+        ]
       }
     ]
   },
@@ -50,50 +179,65 @@
     ]
   },
   {
-    "command": "neetoplanner team-members",
-    "description": "Manage team members",
+    "command": "neetoplanner tasks",
+    "description": "Manage tasks",
     "subcommands": [
       {
-        "command": "neetoplanner team-members create",
-        "description": "Invite team members",
+        "command": "neetoplanner tasks create",
+        "description": "Create a task",
         "flags": [
           {
-            "name": "emails",
+            "name": "assignee",
             "type": "string",
-            "description": "Comma-separated email addresses to invite",
-            "required": true
+            "description": "Email of the project member to assign"
           },
           {
-            "name": "role",
+            "name": "description",
             "type": "string",
-            "description": "Organization role name for the invited members; e.g. Admin, Standard, Editor, Reviewer (case-sensitive, must match a role in your workspace)",
-            "required": true
+            "description": "Task description"
           },
           {
-            "name": "send-invitation-email",
-            "type": "bool",
-            "default": "true",
-            "description": "Send invitation email"
+            "name": "due",
+            "type": "string",
+            "description": "Due date (YYYY-MM-DD; empty skips the dependency mode default)"
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "description": "Stable event key to reuse when retrying creation"
+          },
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          },
+          {
+            "name": "section",
+            "type": "string",
+            "description": "Section SID"
+          },
+          {
+            "name": "tags",
+            "type": "stringSlice",
+            "default": "[]",
+            "description": "Existing project tag names, separated by commas"
           }
         ]
       },
       {
-        "command": "neetoplanner team-members delete",
-        "description": "Remove a team member"
-      },
-      {
-        "command": "neetoplanner team-members list",
-        "description": "List team members",
+        "command": "neetoplanner tasks list",
+        "description": "List tasks in a project",
         "flags": [
           {
-            "name": "email",
-            "type": "string",
-            "description": "Filter by email address"
+            "name": "completed",
+            "type": "bool",
+            "default": "false",
+            "description": "Show the completed tasks"
           },
           {
             "name": "page",
             "type": "int",
-            "default": "1",
+            "default": "0",
             "description": "Page number"
           },
           {
@@ -101,41 +245,61 @@
             "type": "int",
             "default": "0",
             "description": "Items per page (max 100)"
+          },
+          {
+            "name": "pending",
+            "type": "bool",
+            "default": "false",
+            "description": "Show the pending tasks"
+          },
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
           }
         ]
       },
       {
-        "command": "neetoplanner team-members show",
-        "description": "Show a team member"
-      },
-      {
-        "command": "neetoplanner team-members update",
-        "description": "Update a team member",
+        "command": "neetoplanner tasks update",
+        "description": "Update a task",
         "flags": [
           {
-            "name": "email",
+            "name": "assignee",
             "type": "string",
-            "description": "New email address"
+            "description": "Replace assignees with this project member's email (empty clears)"
           },
           {
-            "name": "first-name",
-            "type": "string",
-            "description": "First name"
+            "name": "completed",
+            "type": "bool",
+            "default": "false",
+            "description": "Mark as completed"
           },
           {
-            "name": "last-name",
+            "name": "due",
             "type": "string",
-            "description": "Last name"
+            "description": "Due date (YYYY-MM-DD; empty clears)"
           },
           {
-            "name": "role",
-            "type": "string",
-            "description": "Organization role name; e.g. Admin, Standard, Editor, Reviewer (case-sensitive, must match a role in your workspace)"
+            "name": "pending",
+            "type": "bool",
+            "default": "false",
+            "description": "Mark as pending"
           },
           {
-            "name": "time-zone",
+            "name": "project",
             "type": "string",
-            "description": "Time zone"
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          },
+          {
+            "name": "tags",
+            "type": "stringSlice",
+            "default": "[]",
+            "description": "Project tag names (comma-separated; replaces tags; empty clears)"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "description": "New title"
           }
         ]
       }

@@ -1,0 +1,423 @@
+---
+title: "Tasks"
+description: "List the tasks in a project, create tasks, and update, complete or reopen them."
+---
+
+import TasksList from "/snippets/cli/tasks/list.mdx";
+import TasksCreate from "/snippets/cli/tasks/create.mdx";
+import TasksUpdate from "/snippets/cli/tasks/update.mdx";
+
+A task belongs to a project and sits in one of its sections. For fields and
+response details, see the [Tasks API reference](/api-reference/tasks/list).
+
+A task is identified by its handle, a number such as `42`. The handle appears in
+the `HANDLE` column of `tasks list` and at the end of the task's URL, such as
+`https://acme.neetoplanner.com/projects/k4w9x2p/tasks/42`. `tasks update` takes
+the handle.
+
+JSON samples on this page use `--json`, which is also the format you get when
+output is piped. See [Output formats](/cli/output-formats).
+
+## Choose the project
+
+Every command on this page works inside one project. The CLI takes the project
+SID from the first of these that is set:
+
+1. The `--project` flag.
+2. The `NEETOPLANNER_PROJECT` environment variable.
+3. The default you saved for the workspace with
+   `neetoplanner config set default-project <sid>`.
+
+`--project` takes a project SID, such as `k4w9x2p`, not a project name. Run
+`neetoplanner projects list` to find it (see [Projects](/cli-reference/projects)).
+If none of the three is set, the command stops and tells you so. See
+[Config](/cli-reference/config) to save a default.
+
+These commands act with your own permissions in the project. If your project
+role does not allow a change, the API rejects it.
+
+## List tasks
+
+Lists the active tasks in a project, oldest first, 30 to a page. `ls` is an
+alias for `list`.
+
+```bash
+neetoplanner tasks list
+neetoplanner tasks list --project k4w9x2p --pending
+neetoplanner tasks list --project k4w9x2p --page 2 --page-size 100
+```
+
+<TasksList />
+
+Without a flag, the command lists completed and pending tasks together.
+`--completed` lists only completed tasks and `--pending` lists only pending
+ones. If you pass both, `--completed` wins.
+
+On a terminal the tasks print as a table:
+
+```text
+NAME                      COMPLETED   DUEDATE      HANDLE   TAGS
+───────────────────────   ─────────   ──────────   ──────   ─────────────────
+Publish the launch post   Yes         2026-12-12   41       launch, marketing
+Update the pricing page   No          2026-12-18   42       marketing
+Fix the signup link       No          -            43       -
+
+Page 1 of 1 (3 total records)
+
+  List projects: neetoplanner projects ls
+  List sections: neetoplanner sections ls --project k4w9x2p
+  Show section: neetoplanner sections show <sid> --project k4w9x2p
+```
+
+The table leaves out each task's assignees and section. To see them, add `-v`
+(`--verbose`), which prints each task as a block of fields and then the
+workspace and project, or use `--json`. See
+[Verbose](/cli/output-formats#verbose).
+
+```json
+{
+  "data": [
+    {
+      "name": "Publish the launch post",
+      "completed": true,
+      "handle": 41,
+      "assigned_to": [
+        {
+          "member": {
+            "name": "Sam Smith",
+            "email": "sam@example.com"
+          }
+        }
+      ],
+      "duedate": "2026-12-12",
+      "tags": [
+        "launch",
+        "marketing"
+      ],
+      "section": {
+        "sid": "pzhcex4",
+        "name": "In progress",
+        "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/pzhcex4",
+        "archived_at": null,
+        "trashed_at": null
+      }
+    },
+    {
+      "name": "Update the pricing page",
+      "completed": false,
+      "handle": 42,
+      "assigned_to": [
+        {
+          "member": {
+            "name": "Oliver Smith",
+            "email": "oliver@example.com"
+          }
+        }
+      ],
+      "duedate": "2026-12-18",
+      "tags": [
+        "marketing"
+      ],
+      "section": {
+        "sid": "c4estsm",
+        "name": "Backlog",
+        "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/c4estsm",
+        "archived_at": null,
+        "trashed_at": null
+      }
+    },
+    {
+      "name": "Fix the signup link",
+      "completed": false,
+      "handle": 43,
+      "assigned_to": [],
+      "duedate": null,
+      "tags": [],
+      "section": {
+        "sid": "pzhcex4",
+        "name": "In progress",
+        "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/pzhcex4",
+        "archived_at": null,
+        "trashed_at": null
+      }
+    }
+  ],
+  "breadcrumbs": [
+    {
+      "label": "List projects",
+      "command": "neetoplanner projects ls"
+    },
+    {
+      "label": "List sections",
+      "command": "neetoplanner sections ls --project k4w9x2p"
+    },
+    {
+      "label": "Show section",
+      "command": "neetoplanner sections show \u003csid\u003e --project k4w9x2p"
+    }
+  ],
+  "pagination": {
+    "total_records": 3,
+    "total_pages": 1,
+    "current_page_number": 1,
+    "page_size": 30
+  }
+}
+```
+
+`duedate` is a `YYYY-MM-DD` date, or `null` when the task has none.
+`assigned_to` lists each assignee's name and email.
+
+<Note>
+  With `--json`, `--quiet` or `--toon`, `-v` prints the workspace and project
+  as a second document after the list. Leave `-v` off when another program
+  reads the output.
+</Note>
+
+To read every page in a script, increase `--page` until it reaches
+`pagination.total_pages`. See [Output formats](/cli/output-formats#pagination).
+
+## Create a task
+
+Creates a task in a section. For request details, see the
+[Create a task API reference](/api-reference/tasks/add).
+
+```bash
+neetoplanner tasks create "Write the release notes" \
+  --project k4w9x2p \
+  --section c4estsm \
+  --description "Cover the new board view." \
+  --assignee oliver@example.com \
+  --due 2026-12-18 \
+  --tags launch \
+  --json
+```
+
+### Required arguments
+
+- `<title>` - the task's title. Quote it if it contains spaces.
+
+<TasksCreate />
+
+<Info>
+  `--section` is required, although the flag table does not mark it. Without
+  it the command fails with
+  `API error (422): param is missing or the value is empty or invalid: section_sid`.
+  Pass the SID of an active section in the project. `neetoplanner sections list`
+  prints it (see [List sections](/cli-reference/sections#list-sections)).
+</Info>
+
+```json
+{
+  "data": {
+    "metadata": {
+      "organization": {
+        "id": "5d1c2a7e-3f0b-4c8e-9a61-2b7d4e9f0c13",
+        "name": "Acme"
+      },
+      "project": {
+        "sid": "k4w9x2p",
+        "name": "Website redesign",
+        "members_count": 4,
+        "sections_count": 2,
+        "is_template": false,
+        "is_trashed": false,
+        "is_archived": false
+      }
+    },
+    "id": "c1f4b1e5-9b51-4eeb-a5f8-59c4e7ce2458",
+    "description": "Cover the new board view.",
+    "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/44",
+    "name": "Write the release notes",
+    "completed": false,
+    "handle": 44,
+    "assigned_to": [
+      {
+        "member": {
+          "name": "Oliver Smith",
+          "email": "oliver@example.com"
+        }
+      }
+    ],
+    "duedate": "2026-12-18",
+    "tags": [
+      "launch"
+    ],
+    "section": {
+      "sid": "c4estsm",
+      "name": "Backlog",
+      "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/c4estsm",
+      "archived_at": null,
+      "trashed_at": null
+    }
+  },
+  "breadcrumbs": [
+    {
+      "label": "List tasks",
+      "command": "neetoplanner tasks list --project k4w9x2p"
+    }
+  ]
+}
+```
+
+The project must be active. The flags work as follows:
+
+- `--description` sets the task's description. HTML is accepted.
+- `--assignee` takes the email of an active member of the project. Case does
+  not matter.
+- `--due` takes a date as `YYYY-MM-DD`. The task is due at the end of that day
+  in your NeetoPlanner time zone. In a project with dependency mode turned on, a
+  task created without `--due` gets a due date automatically; pass `--due ""` to
+  create it with none.
+- `--tags` takes the names of tags that already exist in the project, separated
+  by commas, such as `--tags launch,marketing`. Case does not matter. The CLI does
+  not create tags.
+
+If any value is rejected, no task is created.
+
+### Retry safely with an idempotency key
+
+Pass `--idempotency-key` when a script or CI job might run the same command
+twice. If a task in the project already has that key, the command returns that
+task unchanged and creates nothing. The output looks the same either way.
+
+```bash
+neetoplanner tasks create "Deploy of $GIT_SHA failed" \
+  --project k4w9x2p \
+  --section c4estsm \
+  --idempotency-key "deploy-failed-$GIT_SHA"
+```
+
+Build the key from something stable about the event, such as a commit SHA or a
+ticket number, so a retry sends the same key.
+
+### Capture the new task's handle
+
+With `--quiet` the command prints the new task's `id`, a UUID such as
+`c1f4b1e5-9b51-4eeb-a5f8-59c4e7ce2458`. `tasks update` needs the handle instead,
+so read it from the JSON output:
+
+```bash
+handle=$(neetoplanner tasks create "Check the mobile layout" \
+  --project k4w9x2p --section c4estsm --json | jq -r '.data.handle')
+```
+
+## Update a task
+
+Changes a task's title, assignee, due date, tags or completion state. Only the
+flags you pass are changed. For request details, see the
+[Update a task API reference](/api-reference/tasks/update).
+
+```bash
+neetoplanner tasks update 42 --project k4w9x2p --completed
+neetoplanner tasks update 42 --project k4w9x2p --pending
+neetoplanner tasks update 42 --project k4w9x2p --title "Update the pricing and plans page" --due 2026-12-20
+neetoplanner tasks update 42 --project k4w9x2p --assignee sam@example.com --tags launch,marketing
+```
+
+### Required arguments
+
+- `<id>` - the task's handle, such as `42`, from `neetoplanner tasks list`. The
+  task must belong to the project the command uses.
+
+<TasksUpdate />
+
+```json
+{
+  "data": {
+    "metadata": {
+      "organization": {
+        "id": "5d1c2a7e-3f0b-4c8e-9a61-2b7d4e9f0c13",
+        "name": "Acme"
+      },
+      "project": {
+        "sid": "k4w9x2p",
+        "name": "Website redesign",
+        "members_count": 4,
+        "sections_count": 2,
+        "is_template": false,
+        "is_trashed": false,
+        "is_archived": false
+      }
+    },
+    "name": "Update the pricing page",
+    "completed": true,
+    "handle": 42,
+    "assigned_to": [
+      {
+        "member": {
+          "name": "Oliver Smith",
+          "email": "oliver@example.com"
+        }
+      }
+    ],
+    "duedate": "2026-12-18",
+    "tags": [
+      "marketing"
+    ],
+    "section": {
+      "sid": "c4estsm",
+      "name": "Backlog",
+      "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/c4estsm",
+      "archived_at": null,
+      "trashed_at": null
+    }
+  },
+  "breadcrumbs": [
+    {
+      "label": "List projects",
+      "command": "neetoplanner projects ls"
+    },
+    {
+      "label": "List sections",
+      "command": "neetoplanner sections ls --project k4w9x2p"
+    },
+    {
+      "label": "Show section",
+      "command": "neetoplanner sections show \u003csid\u003e --project k4w9x2p"
+    }
+  ]
+}
+```
+
+The output is the updated task. The flags work as follows:
+
+- `--completed` marks the task as completed, and `--pending` reopens it. You can
+  pass only one of the two. Pass these flags without a value.
+  `--completed=false` still marks the task completed, and `--pending=false`
+  still reopens it.
+- `--title` renames the task.
+- `--assignee` replaces every assignee with the project member who has that
+  email. Pass `--assignee ""` to remove all assignees.
+- `--due` takes a date as `YYYY-MM-DD`, due at the end of that day in your
+  NeetoPlanner time zone. Pass `--due ""` to remove the due date.
+- `--tags` replaces the task's whole tag list with existing project tags. Pass
+  `--tags ""` to remove all tags.
+
+Pass at least one of these flags. Without one, the CLI stops before it calls the
+API:
+
+```text
+No fields to update. Pass --title, --assignee, --due, --tags, --completed, or --pending.
+```
+
+If any value is rejected, nothing about the task changes.
+
+## Errors
+
+API errors print the status, the server's message and a suggestion. The task
+commands can return these messages:
+
+| Message | Cause |
+| --- | --- |
+| `param is missing or the value is empty or invalid: section_sid` | `tasks create` ran without `--section`. |
+| `Section does not exist.` | The `--section` SID is not an active section of the project. |
+| `Task does not exist.` | No task in the project has that handle. |
+| `Assignee must be an active member of this project.` | The `--assignee` email does not belong to an active project member. |
+| `due_date must be a valid date in YYYY-MM-DD format.` | `--due` is not a valid `YYYY-MM-DD` date. |
+| `Unknown project tags: urgent.` | A `--tags` name does not match a tag in the project. |
+| `tags must be an array of non-empty tag names.` | A `--tags` value has an empty name, such as `--tags launch,`. |
+| `This project has no standard assignee field.` | `--assignee` was used in a project that has no **Assigned to** field. |
+| `This project has no standard due-date field.` | `--due` was used in a project that has no **Due date** field. |
+| `Access denied. You are not authorized to perform this action.` | You are not a member of the project, or your project role does not allow the change (HTTP 403). |
+| `Project does not exist.` | The project SID is wrong, or `tasks create` ran against an archived or trashed project. |

@@ -1,0 +1,114 @@
+---
+title: "Projects"
+description: "List the projects you can see and find the project SID that section and task commands need."
+---
+
+import ProjectsList from "/snippets/cli/projects/list.mdx";
+
+A project holds sections, and each section holds tasks. The CLI lists projects
+but does not create or change them. For fields and response details, see the
+[List projects API reference](/api-reference/projects/list).
+
+Every section and task command works inside one project, which you pick by its
+SID. The SID is the short identifier in the `SID` column below, and it is also
+the last part of the project's URL, such as
+`https://acme.neetoplanner.com/projects/k4w9x2p`.
+
+JSON samples on this page use `--json`, which is also the format you get when
+output is piped. See [Output formats](/cli/output-formats).
+
+## List projects
+
+Lists the projects you can see, 30 to a page. `ls` is an alias for `list`.
+
+```bash
+neetoplanner projects list
+neetoplanner projects list --archived
+neetoplanner projects list --all --page 2 --page-size 50
+```
+
+<ProjectsList />
+
+Without a flag, the command lists active projects and leaves out templates.
+`--template`, `--archived`, `--trashed` and `--all` each pick a different set,
+and you can pass only one of them. `--all` lists every project you can see,
+whatever its state.
+
+The list holds the projects you are a member of. If your role lets you manage
+templates, it also holds every template in the workspace: `--template` and
+`--all` show all of them, and `--archived` and `--trashed` show the templates
+in that state. Starred projects come first, and the rest follow by name.
+
+On a terminal the projects print as a table:
+
+```text
+SID       NAME               IS ARCHIVED   IS TEMPLATE   IS TRASHED   MEMBERS COUNT   SECTIONS COUNT
+───────   ────────────────   ───────────   ───────────   ──────────   ─────────────   ──────────────
+q7w4n8d   Mobile app         No            No            No           3               4
+k4w9x2p   Website redesign   No            No            No           4               2
+
+Page 1 of 1 (2 total records)
+
+  List sections in a project: neetoplanner sections ls --project <sid>
+```
+
+With `--json`, the same data comes wrapped in the envelope:
+
+```json
+{
+  "data": [
+    {
+      "sid": "q7w4n8d",
+      "name": "Mobile app",
+      "members_count": 3,
+      "sections_count": 4,
+      "is_template": false,
+      "is_trashed": false,
+      "is_archived": false
+    },
+    {
+      "sid": "k4w9x2p",
+      "name": "Website redesign",
+      "members_count": 4,
+      "sections_count": 2,
+      "is_template": false,
+      "is_trashed": false,
+      "is_archived": false
+    }
+  ],
+  "breadcrumbs": [
+    {
+      "label": "List sections in a project",
+      "command": "neetoplanner sections ls --project \u003csid\u003e"
+    }
+  ],
+  "pagination": {
+    "total_records": 2,
+    "total_pages": 1,
+    "current_page_number": 1,
+    "page_size": 30
+  }
+}
+```
+
+`-v` (`--verbose`) prints each project as a block of fields instead of a table
+row, then prints the workspace the list came from. See
+[Verbose](/cli/output-formats#verbose).
+
+<Note>
+  With `--json`, `--quiet` or `--toon`, `-v` prints the workspace as a second
+  document after the list. Leave `-v` off when another program reads the
+  output.
+</Note>
+
+## Next steps
+
+Save the project you use most as your default, so section and task commands
+can leave out `--project`:
+
+```bash
+neetoplanner config set default-project k4w9x2p
+```
+
+See [Config](/cli-reference/config) for how commands pick a project, and
+[Sections](/cli-reference/sections) to list the sections inside it.

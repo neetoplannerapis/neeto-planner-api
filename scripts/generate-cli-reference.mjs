@@ -80,7 +80,10 @@ for (const group of catalog) {
 }
 
 const groupToPage = {
-  "neetoplanner team-members": "/cli-reference/team-members",
+  "neetoplanner projects": "/cli-reference/projects",
+  "neetoplanner sections": "/cli-reference/sections",
+  "neetoplanner tasks": "/cli-reference/tasks",
+  "neetoplanner config": "/cli-reference/config",
 };
 const utilityPage = "/cli-reference/utility";
 
@@ -126,6 +129,7 @@ const globalFlags = [
   { name: "quiet", description: "Output raw data only (no envelope)" },
   { name: "toon", description: "Output in TOON format (token-optimized for AI agents)" },
   { name: "subdomain", description: "Override saved subdomain" },
+  { name: "verbose", description: "Expand every field of a record instead of a table" },
 ];
 
 const globalFlagsSection =

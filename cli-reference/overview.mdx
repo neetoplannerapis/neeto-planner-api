@@ -13,6 +13,17 @@ These flags work on every command and are left out of the per-command flag table
 | `--quiet` | Output raw data only (no envelope) |
 | `--toon` | Output in TOON format (token-optimized for AI agents) |
 | `--subdomain` | Override saved subdomain |
+| `--verbose` | Expand every field of a record instead of a table |
+
+### config
+
+Manage CLI preferences
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner config get`](/cli-reference/config) | Show a preference |
+| [`neetoplanner config set`](/cli-reference/config) | Set a preference |
+| [`neetoplanner config unset`](/cli-reference/config) | Clear a preference |
 
 ### doctor
 
@@ -38,6 +49,24 @@ Sign out and clear saved credentials
 | --- | --- |
 | [`neetoplanner logout`](/cli-reference/utility) | Sign out and clear saved credentials |
 
+### projects
+
+Manage projects
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner projects list`](/cli-reference/projects) | List projects |
+
+### sections
+
+Manage sections
+
+| Command | Description |
+| --- | --- |
+| [`neetoplanner sections create`](/cli-reference/sections) | Create a section in a project |
+| [`neetoplanner sections list`](/cli-reference/sections) | List sections in a project |
+| [`neetoplanner sections show`](/cli-reference/sections) | View a particular section in a project |
+
 ### setup
 
 Set up NeetoPlanner for AI coding assistants
@@ -51,17 +80,15 @@ Set up NeetoPlanner for AI coding assistants
 | [`neetoplanner setup gemini`](/cli-reference/utility) | Add NeetoPlanner instructions for Gemini CLI |
 | [`neetoplanner setup windsurf`](/cli-reference/utility) | Write NeetoPlanner rules for Windsurf IDE |
 
-### team-members
+### tasks
 
-Manage team members
+Manage tasks
 
 | Command | Description |
 | --- | --- |
-| [`neetoplanner team-members create`](/cli-reference/team-members) | Invite team members |
-| [`neetoplanner team-members delete`](/cli-reference/team-members) | Remove a team member |
-| [`neetoplanner team-members list`](/cli-reference/team-members) | List team members |
-| [`neetoplanner team-members show`](/cli-reference/team-members) | Show a team member |
-| [`neetoplanner team-members update`](/cli-reference/team-members) | Update a team member |
+| [`neetoplanner tasks create`](/cli-reference/tasks) | Create a task |
+| [`neetoplanner tasks list`](/cli-reference/tasks) | List tasks in a project |
+| [`neetoplanner tasks update`](/cli-reference/tasks) | Update a task |
 
 ### update
 

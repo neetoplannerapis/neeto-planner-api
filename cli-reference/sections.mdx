@@ -1,0 +1,254 @@
+---
+title: "Sections"
+description: "List the sections of a project, show one with its tasks, and add new sections."
+---
+
+import SectionsList from "/snippets/cli/sections/list.mdx";
+import SectionsShow from "/snippets/cli/sections/show.mdx";
+import SectionsCreate from "/snippets/cli/sections/create.mdx";
+
+A section is a column on a project's board, and every task sits in one. For
+fields and response details, see the
+[Sections API reference](/api-reference/sections/list).
+
+JSON samples on this page use `--json`, which is also the format you get when
+output is piped. See [Output formats](/cli/output-formats).
+
+## Choose the project
+
+Every command on this page works inside one project. The CLI takes the project
+SID from the first of these that is set:
+
+1. The `--project` flag.
+2. The `NEETOPLANNER_PROJECT` environment variable.
+3. The default you saved for the workspace with
+   `neetoplanner config set default-project <sid>`.
+
+`--project` takes a project SID, such as `k4w9x2p`, not a project name. Run
+`neetoplanner projects list` to find it (see [Projects](/cli-reference/projects)).
+If none of the three is set, the command stops with:
+
+```text
+No project specified. Pass --project, set NEETOPLANNER_PROJECT, or run:
+  neetoplanner config set default-project <sid>
+```
+
+A SID that matches no project fails with `API error (404): Project does not exist.`
+See [Config](/cli-reference/config) to save a default.
+
+## List sections
+
+Lists the sections of a project, 30 to a page. `ls` is an alias for `list`.
+
+```bash
+neetoplanner sections list
+neetoplanner sections list --project k4w9x2p
+neetoplanner sections list --project k4w9x2p --archived
+```
+
+<SectionsList />
+
+Without a flag, the command lists active sections. `--archived` lists archived
+sections and `--trashed` lists trashed ones. You can pass only one of the two.
+
+```json
+{
+  "data": [
+    {
+      "sid": "c4estsm",
+      "name": "Backlog",
+      "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/c4estsm",
+      "archived_at": null,
+      "trashed_at": null,
+      "completed_tasks": 0
+    },
+    {
+      "sid": "pzhcex4",
+      "name": "In progress",
+      "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/pzhcex4",
+      "archived_at": null,
+      "trashed_at": null,
+      "completed_tasks": 1
+    }
+  ],
+  "breadcrumbs": [
+    {
+      "label": "List projects",
+      "command": "neetoplanner projects ls"
+    }
+  ],
+  "pagination": {
+    "total_records": 2,
+    "total_pages": 1,
+    "current_page_number": 1,
+    "page_size": 30
+  }
+}
+```
+
+`completed_tasks` counts the completed tasks in the section. Use the `sid` with
+`sections show` and with `tasks create --section`.
+
+`-v` (`--verbose`) prints each section as a block of fields instead of a table
+row, then prints the workspace and project the list came from. See
+[Verbose](/cli/output-formats#verbose).
+
+<Note>
+  With `--json`, `--quiet` or `--toon`, `-v` prints the workspace and project
+  as a second document after the list. Leave `-v` off when another program
+  reads the output.
+</Note>
+
+## Show a section
+
+Shows one section and the active tasks in it.
+For response details, see the [Get section details API reference](/api-reference/sections/get).
+
+```bash
+neetoplanner sections show c4estsm --project k4w9x2p
+```
+
+### Required arguments
+
+- `<sid>` - the section's SID, from `neetoplanner sections list`. It is also
+  the last part of the section's `url`.
+
+<SectionsShow />
+
+```json
+{
+  "data": {
+    "metadata": {
+      "organization": {
+        "id": "5d1c2a7e-3f0b-4c8e-9a61-2b7d4e9f0c13",
+        "name": "Acme"
+      },
+      "project": {
+        "sid": "k4w9x2p",
+        "name": "Website redesign",
+        "members_count": 4,
+        "sections_count": 2,
+        "is_template": false,
+        "is_trashed": false,
+        "is_archived": false
+      }
+    },
+    "sid": "c4estsm",
+    "name": "Backlog",
+    "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/c4estsm",
+    "archived_at": null,
+    "trashed_at": null,
+    "tasks": [
+      {
+        "name": "Update the pricing page",
+        "completed": false,
+        "handle": 42,
+        "assigned_to": [
+          {
+            "member": {
+              "name": "Oliver Smith",
+              "email": "oliver@example.com"
+            }
+          }
+        ],
+        "duedate": "2026-12-18",
+        "tags": [
+          "marketing"
+        ]
+      }
+    ],
+    "pagination": {
+      "total_records": 1,
+      "total_pages": 1,
+      "current_page_number": 1,
+      "page_size": 30
+    }
+  },
+  "breadcrumbs": [
+    {
+      "label": "List projects",
+      "command": "neetoplanner projects ls"
+    },
+    {
+      "label": "List sections",
+      "command": "neetoplanner sections ls --project k4w9x2p"
+    }
+  ]
+}
+```
+
+The tasks are listed in the order they have in the section. The command returns
+only the first 30 tasks, and it has no `--page` flag. The `pagination` block
+inside `data` tells you whether there are more. To see the rest, use
+`neetoplanner tasks list` (see [List tasks](/cli-reference/tasks#list-tasks)).
+It takes `--page`, covers every active task in the project and names each
+task's section.
+
+The command also works for archived and trashed sections. `-v` (`--verbose`)
+prints the workspace and project again after the section.
+
+## Create a section
+
+Adds a section to a project. For request details, see the
+[Create a section API reference](/api-reference/sections/add).
+
+```bash
+neetoplanner sections create "Review" --project k4w9x2p
+```
+
+### Required arguments
+
+- `<name>` - the name of the new section. Quote it if it contains spaces.
+
+<SectionsCreate />
+
+```json
+{
+  "data": {
+    "metadata": {
+      "organization": {
+        "id": "5d1c2a7e-3f0b-4c8e-9a61-2b7d4e9f0c13",
+        "name": "Acme"
+      },
+      "project": {
+        "sid": "k4w9x2p",
+        "name": "Website redesign",
+        "members_count": 4,
+        "sections_count": 3,
+        "is_template": false,
+        "is_trashed": false,
+        "is_archived": false
+      }
+    },
+    "sid": "m6p2r8t",
+    "name": "Review",
+    "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/m6p2r8t",
+    "archived_at": null,
+    "trashed_at": null
+  },
+  "breadcrumbs": [
+    {
+      "label": "List sections",
+      "command": "neetoplanner sections list --project k4w9x2p"
+    }
+  ]
+}
+```
+
+The project must be active. For an archived or trashed project the command
+fails with `API error (404): Project does not exist.` Creating a section needs
+permission to edit the project.
+
+<Warning>
+  Section names do not have to be unique. Every successful call creates another
+  section, including a retry of a call that already succeeded, so do not run a
+  setup script twice against the same project.
+</Warning>
+
+With `--quiet` the command prints only the new section's SID, which you can pass
+straight to `tasks create`:
+
+```bash
+section=$(neetoplanner sections create "Review" --project k4w9x2p --quiet)
+neetoplanner tasks create "Check the pricing copy" --project k4w9x2p --section "$section"
+```
