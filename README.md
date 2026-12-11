@@ -54,8 +54,8 @@ everything under `snippets/cli/` are written by `scripts/generate-cli-reference.
 those files; the next build overwrites them.
 
 The per-resource pages next to the overview (`cli-reference/projects.mdx`, `sections.mdx`,
-`tasks.mdx`, `config.mdx` and `utility.mdx`) are hand-written and import the generated flag
-tables.
+`tasks.mdx`, `config.mdx` and `utility.mdx`) are hand-written. All but `config.mdx` import the
+generated flag tables; the `config` commands take no flags, so there is no snippet for them.
 
 To refresh after the CLI gains a command or a flag, with a `neetoplanner` binary built from
 the latest `main` of [neeto-planner-cli](https://github.com/neetozone/neeto-planner-cli) on
