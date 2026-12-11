@@ -51,16 +51,26 @@ everything under `snippets/cli/` are written by `scripts/generate-cli-reference.
 `cli/catalog.json`, which is a snapshot of the CLI's own command catalog. Never hand-edit
 those files; the next build overwrites them.
 
-The per-resource pages next to the overview (`cli-reference/team-members.mdx` and friends) are
-hand-written and import the generated flag tables.
+The per-resource pages next to the overview (`cli-reference/projects.mdx`, `sections.mdx`,
+`tasks.mdx`, `config.mdx` and `utility.mdx`) are hand-written and import the generated flag
+tables.
 
 To refresh after the CLI gains a command or a flag, with a `neetoplanner` binary built from
-the CLI repo's latest `main` on your `PATH`:
+the latest `main` of [neeto-planner-cli](https://github.com/neetozone/neeto-planner-cli) on
+your `PATH`:
 
 ```bash
 yarn cli:catalog   # re-snapshot cli/catalog.json from the binary
+# remove the tasks show and tasks done stubs (see the note below)
+jq '(.[] | select(.command == "neetoplanner tasks") | .subcommands) |=
+  map(select(.command != "neetoplanner tasks show" and .command != "neetoplanner tasks done"))' \
+  cli/catalog.json > cli/catalog.tmp.json && mv cli/catalog.tmp.json cli/catalog.json
 yarn cli:build     # regenerate the snippets and the overview
 ```
+
+`cli/catalog.json` leaves out `neetoplanner tasks show` and `neetoplanner tasks done`. The CLI
+lists both, but they only return a "Not implemented yet" error. Remove them again after every
+`yarn cli:catalog` until the CLI hides or implements them.
 
 `yarn build` runs `cli:build` but not `cli:catalog`, so CI never needs the binary and the
 docs are never pinned to whatever version a builder happens to have installed.

@@ -94,7 +94,7 @@ Schema fields: `id`, `email`, `first_name`, `last_name`, `time_zone`, `profile_i
 
 ## Adding a CLI Resource
 
-1. Snapshot or edit `cli/catalog.json` (`yarn cli:catalog` needs the `neetoplanner` binary).
+1. Snapshot or edit `cli/catalog.json` (`yarn cli:catalog` needs the `neetoplanner` binary). After a snapshot, remove the unimplemented `neetoplanner tasks show` and `neetoplanner tasks done` stubs again (README has the `jq` command). Never document them.
 2. Add `"neetoplanner {resource}": "/cli-reference/{resource}"` to `groupToPage` in `scripts/generate-cli-reference.mjs`. Utility-only groups go in `utilityGroups`. An unmapped group fails `yarn build`.
 3. Hand-write `cli-reference/{resource}.mdx` that imports generated snippets from `snippets/cli/**`.
 4. List the page under the CLI tab's Commands group in `docs.json`.
@@ -104,7 +104,7 @@ Guides in `cli/*.mdx` (introduction, installation, authentication, output-format
 
 ## Adding MCP Tools
 
-There is no generator. Edit `mcp/tools.mdx`: add a group that names each tool and links to the matching `api-reference` page. Do not invent tool names, config keys, or error codes.
+There is no generator. Edit `mcp/tools.mdx`: add a group that names each tool and links to the matching `api-reference` page when one exists. Several NeetoPlanner tools (for example `GetTask` and the comment tools) have no REST endpoint. Do not invent tool names, config keys, or error codes. Check every tool against `app/tools/*.rb` in neeto-planner-web; `llm.md` lists the other sources.
 
 Shared MCP pages (`introduction`, `authentication`, `connect`, `examples`, `troubleshooting`) use placeholder product strings. Keep the per-client connect tabs; only URLs and names change at scaffold time.
 
@@ -123,6 +123,7 @@ Keep this order; do not add a `quickstart.mdx` or rename `workspace-subdomain.md
 ## Schema Patterns
 
 - Servers, `X-Api-Key`, Accept, pagination params: `schemas/common.yaml`
+- NeetoPlanner's own endpoints (projects, sections, tasks) are under `/api/external/v1`. The commons-owned Team Members endpoints are under `/api/external/v2`.
 - List responses wrap records plus `pagination` (`total_records`, `total_pages`, `current_page_number`, `page_size`)
 - MDX `openapi:` frontmatter always points at `/bundled/{file}.yaml METHOD /path`
 
