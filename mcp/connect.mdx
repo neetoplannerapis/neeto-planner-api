@@ -8,12 +8,16 @@ description: "Server details and per client setup for the NeetoPlanner MCP serve
 | Setting | Value |
 | --- | --- |
 | Endpoint | `https://connect.neetoplanner.com/mcp/messages` |
-| Transport | HTTP |
+| Transport | Streamable HTTP. Requests are JSON-RPC over `POST`, and responses are JSON. |
 | Authentication | OAuth, or `Authorization: Bearer YOUR_API_KEY` |
+| OAuth metadata | `https://connect.neetoplanner.com/.well-known/oauth-authorization-server` |
 
-How you connect decides what the assistant can see, so pick the method before
-the client. See [Authentication](/mcp/authentication) for what the two mean in
-practice.
+Every workspace uses the same endpoint. The workspace is chosen when you sign
+in, or by the API key you send.
+
+How you connect decides what the assistant can see and who it acts as, so pick
+the method before the client. See [Authentication](/mcp/authentication) for
+what the two mean in practice.
 
 | Your assistant | OAuth, scoped to you | API key, scoped to the workspace |
 | --- | --- | --- |
@@ -22,8 +26,7 @@ practice.
 
 Claude and ChatGPT only ever act as you. The editor and terminal clients support
 both, and the difference is one line of config: leave the credential out and the
-client signs you in over OAuth, supply one and the client reaches the whole
-workspace.
+client signs you in over OAuth, supply one and the client connects with the key.
 
 ## OAuth, scoped to you
 
@@ -37,7 +40,7 @@ approve the connection in the browser.
     Claude mobile and in Cowork. The steps below are the same in all four, and a
     connector you add in one shows up in the others.
 
-    1. Open **[Settings > Connectors](https://claude.ai/customize/connectors)**.
+    1. Open **[Customize > Connectors](https://claude.ai/customize/connectors)**.
     2. Click **Add**, then **Add custom connector**.
 
        <Frame caption="The menu under Add in Claude's Connectors settings.">
@@ -48,24 +51,22 @@ approve the connection in the browser.
        connector directory. NeetoPlanner is not listed there, so take **Add custom
        connector**.
 
-    3. Give it a name and paste the server URL:
+    3. Enter a name, such as NeetoPlanner, and paste the server URL:
 
        ```
        https://connect.neetoplanner.com/mcp/messages
        ```
 
-       Leave **Advanced settings** alone. The OAuth client id and secret there
-       are for servers that cannot register clients on their own, and NeetoPlanner
-       does that automatically.
+       Then click **Continue**.
 
-       <Frame caption="The Add custom connector dialog, ready to submit.">
-         <img src="/assets/mcp/claude-add-custom-connector-dialog.png" alt="Claude's Add custom connector dialog with a connector name and HTTPS server URL filled in, and empty optional OAuth client id and secret fields under Advanced settings" />
-       </Frame>
+    4. Claude finds NeetoPlanner's sign-in settings on its own, so there is no
+       client ID or secret to enter. Keep the settings it finds, click
+       **Continue** again, then click **Add**.
+    5. Sign in to NeetoPlanner. See
+       [What the sign-in looks like](#what-the-sign-in-looks-like).
 
-    4. Click **Add**, then **Connect** to start the sign in.
-
-    On a Team plan you may not be allowed to add a connector yourself. An admin
-    enables it once under
+    On a Team or Enterprise plan you may not be allowed to add a connector
+    yourself. An organization owner first adds the server URL under
     **[Organization settings > Connectors](https://claude.ai/admin-settings/connectors)**,
     after which everyone else connects from their own Connectors list.
 
@@ -74,28 +75,33 @@ approve the connection in the browser.
   </Tab>
 
   <Tab title="ChatGPT">
-    Custom MCP servers are added through developer mode.
+    NeetoPlanner is added as a custom MCP server from the plugins page.
 
-    1. Open **Settings → Security and login** and turn on **Developer mode**. The
-       **Plugins** settings section links straight to it.
-
-       <Frame>
-         <img src="/assets/mcp/chatgpt-developer-mode.png" alt="ChatGPT's Developer mode setting, tagged Elevated risk, with its toggle switched on" />
-       </Frame>
-
-    2. Go to **Plugins**, click **Browse plugins**, then the **plus** button.
-    3. In **New Plugin**, enter a name, set **Connection** to **Server URL**, and
-       paste:
+    1. Open **[Plugins](https://chatgpt.com/plugins)**.
+    2. Click **Add**, then **Add custom MCP server**.
+    3. Enter a name, such as NeetoPlanner. Set **Connection** to **Server URL**,
+       and paste:
 
        ```
        https://connect.neetoplanner.com/mcp/messages
        ```
 
-    4. Leave **Authentication** on **OAuth**. ChatGPT reads NeetoPlanner's OAuth
-       settings from the URL, so **Advanced OAuth settings** needs nothing from
-       you.
-    5. Tick **I understand and want to continue**, then click **Create** and
-       approve the NeetoPlanner sign in.
+    4. Keep **Authentication** on **OAuth**. ChatGPT reads NeetoPlanner's OAuth
+       settings from the URL, so there is nothing else to enter.
+    5. Tick **I understand and want to continue**, then click **Create as a
+       plugin**.
+    6. Install the new plugin, then sign in to NeetoPlanner.
+
+    The ChatGPT desktop app adds the server from its own settings:
+
+    1. Click your profile picture at the bottom left, then click **Settings**.
+    2. Click **Plugins**. Click **Add**, then **Add MCP server**.
+    3. Enter a name, such as NeetoPlanner, and set **Type** to **Streamable
+       HTTP**.
+    4. Paste the server URL into **URL**, leave the other fields empty, and click
+       **Save**.
+    5. Open the **MCPs** tab, click **Authenticate** next to **neetoplanner**, and
+       sign in to NeetoPlanner.
 
     OpenAI documents the current steps in
     [Building MCP servers for plugins and API integrations](https://developers.openai.com/api/docs/mcp).
@@ -112,7 +118,7 @@ approve the connection in the browser.
     ```
 
     Run `claude mcp list` and the server reads `Needs authentication`. Start
-    Claude Code, run `/mcp`, pick **neetoplanner**, and complete the sign in in the
+    Claude Code, run `/mcp`, pick **neetoplanner**, and complete the sign-in in the
     browser.
   </Tab>
 
@@ -130,7 +136,10 @@ approve the connection in the browser.
     }
     ```
 
-    Restart Cursor, then approve the NeetoPlanner sign in when it prompts.
+    Quit Cursor and open it again. Open **Customize** in the sidebar, click
+    **Authenticate** next to `neetoplanner`, and sign in to NeetoPlanner.
+
+    To use the Cursor CLI, run `agent mcp login neetoplanner` once to sign in.
   </Tab>
 
   <Tab title="Gemini CLI">
@@ -148,7 +157,7 @@ approve the connection in the browser.
     }
     ```
 
-    Gemini CLI starts the sign in when the server answers with a 401 and
+    Gemini CLI starts the sign-in when the server answers with a 401 and
     registers itself automatically.
   </Tab>
 
@@ -162,7 +171,7 @@ approve the connection in the browser.
     url = "https://connect.neetoplanner.com/mcp/messages"
     ```
 
-    Then start the sign in:
+    Then start the sign-in:
 
     ```bash
     codex mcp login neetoplanner
@@ -185,7 +194,7 @@ approve the connection in the browser.
     ```
 
     Needs VS Code 1.99 or later with GitHub Copilot in Agent mode. Approve the
-    NeetoPlanner sign in when it prompts.
+    NeetoPlanner sign-in when it prompts.
   </Tab>
 
   <Tab title="Windsurf">
@@ -203,49 +212,48 @@ approve the connection in the browser.
     ```
 
     Enable the server under **Settings → Cascade → MCP Servers**, then approve
-    the NeetoPlanner sign in when it prompts.
+    the NeetoPlanner sign-in when it prompts.
   </Tab>
 </Tabs>
 
-### What the sign in looks like
+### What the sign-in looks like
 
 Whichever client you started from, NeetoPlanner runs the same steps.
 
 <Steps>
   <Step title="Choose your workspace">
     Enter the subdomain of the workspace you want the assistant to reach. For
-    `acme.neetoplanner.com`, enter `acme`. See
+    `acme.neetoplanner.com`, enter `acme`. A full workspace URL works too. See
     [Workspace subdomain](/getting-started/workspace-subdomain).
-
-    <Frame caption="The first screen of the NeetoPlanner OAuth flow.">
-      <img src="/assets/mcp/oauth-connect-workspace.png" alt="Dialog headed 'Connect your workspace' with a field for the workspace subdomain, a product domain suffix beside it, and a Continue button" />
-    </Frame>
   </Step>
   <Step title="Sign in">
     Sign in to that workspace if you are not signed in already.
   </Step>
   <Step title="Check what you are approving">
-    **What this connection can do** lists the four permissions. **Read** and
-    **Stay connected** are always granted and cannot be unticked. **Create and
-    update** and **Delete** are yours to tick, and a tool that needs one you did
-    not grant is refused when it is called. See
+    **What this connection can do** lists the permissions the client asked for.
+    **Read**, and **Stay connected** when the client asks for it, are always
+    granted and cannot be unticked. **Create and update** and **Delete** are
+    yours to tick. Tick **Create and update** if the assistant should create
+    sections or tasks, update tasks, or comment. No NeetoPlanner tool needs
+    **Delete**. A tool that needs a permission you did not grant is refused when
+    it is called. See
     [What you approve](/mcp/authentication#what-you-approve).
 
-    **Workspaces to connect** lists every workspace your email belongs to. The
-    one you just signed in to is ticked and cannot be unticked. Tick any others
-    you want the same connection to reach.
+    When your email belongs to more than one workspace, the screen also lists
+    your other workspaces. The one you just signed in to is always included.
+    Tick any others you want the same connection to reach. The permissions you
+    pick apply to all of them.
 
-    That list only appears when your email belongs to more than one workspace.
     With a single workspace, the screen goes straight from the permissions to
     the buttons.
 
     <Frame caption="The Authorize access screen, with the permission picker above the workspace list.">
-      <img src="/assets/mcp/oauth-authorize.png" alt="'Authorize access' screen showing the workspace and the signed-in email, a 'What this connection can do' picker with Read and Stay connected marked always granted and Create and update and Delete as checkboxes, a 'Workspaces to connect' list with three workspaces, the current one ticked and disabled, and Cancel and Authorize buttons" />
+      <img src="/assets/mcp/oauth-authorize.png" alt="'Authorize access' screen showing the workspace and the signed-in email, a 'What this connection can do' picker with Read and Stay connected marked always granted and Create and update and Delete as checkboxes, a 'Workspaces to connect' list with three workspaces, and Cancel and Authorize buttons" />
     </Frame>
   </Step>
   <Step title="Authorize">
     Click **Authorize**. The assistant is granted access as you, with your own
-    permissions and no more than you ticked, to each workspace you ticked.
+    project roles and no more than you ticked, to each workspace you ticked.
   </Step>
 </Steps>
 
@@ -253,12 +261,14 @@ There is no API key to create for this route, and nothing to paste back into the
 assistant.
 
 Once connected, name the workspace in a prompt when you want a specific one. To
-add a workspace later, run the sign in again and tick it.
+add a workspace later, run the sign-in again. The new choice replaces the old
+one, so tick every workspace you still want.
 
 ## API key, scoped to the workspace
 
-The same six clients, configured with a key instead. Every tool call then reaches
-the whole workspace rather than only what you can see, which is what you want for
+The same six clients, configured with a key instead. The assistant then reads
+every project in the workspace rather than only the ones you are a member of,
+and each change names the project member it acts for. That is what you want for
 automation and not what you want on a shared machine.
 
 <Tabs>
@@ -374,6 +384,28 @@ automation and not what you want on a shared machine.
     stores it itself. Paste the key straight into `headers` instead and it is
     read from the file without any prompt, which is the case the warning above
     is about.
+
+    VS Code's **Copilot** agent does not read servers that use `${input:...}`.
+    To use the key there, put the server in `.mcp.json` at the root of your
+    workspace and read the key from an environment variable:
+
+    ```json
+    {
+      "mcpServers": {
+        "neetoplanner": {
+          "type": "http",
+          "url": "https://connect.neetoplanner.com/mcp/messages",
+          "headers": {
+            "Authorization": "Bearer ${NEETOPLANNER_API_KEY}"
+          }
+        }
+      }
+    }
+    ```
+
+    Set `NEETOPLANNER_API_KEY` in the environment that starts VS Code. The
+    OAuth setup, with no key at all, works in both the **Local** and
+    **Copilot** agents.
   </Tab>
 
   <Tab title="Windsurf">
@@ -402,8 +434,13 @@ automation and not what you want on a shared machine.
 Replace `YOUR_API_KEY` with a key from your workspace. See
 [Authentication](/mcp/authentication).
 
+With a key, tell the assistant whose name to put on a change, for example
+"add this task as oliver@example.com". Every tool that creates or changes a
+section, task or comment needs that email, and the assistant has no other way to
+know it. See [OAuth and API keys](/mcp/tools#oauth-and-api-keys).
+
 ## Confirm the connection
 
 Ask the assistant something only the server can answer, for example
-"Who is in my NeetoPlanner workspace?" If it answers with real members,
-the connection works. If it does not, see [Troubleshooting](/mcp/troubleshooting).
+"List my NeetoPlanner projects." If it answers with your real projects, the
+connection works. If it does not, see [Troubleshooting](/mcp/troubleshooting).

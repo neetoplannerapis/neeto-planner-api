@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting"
-description: "Fixes for a NeetoPlanner MCP connection that does not work."
+description: "Fixes for a NeetoPlanner MCP connection or tool call that does not work."
 ---
 
 Which checks apply depends on how you connected, so start with the section that
@@ -18,15 +18,16 @@ to hunt for after the connector is created.
     the connector and add it again if it is wrong.
   </Accordion>
   <Accordion title="The sign in ends without connecting">
-    The first screen asks for a workspace subdomain, not a URL. For
+    The first screen asks for a workspace subdomain, not an email address. For
     `acme.neetoplanner.com`, enter `acme`. See
-    [Workspace subdomain](/getting-started/workspace-subdomain).
+    [Workspace subdomain](/getting-started/workspace-subdomain). If the screen
+    says it could not find that workspace, check the spelling.
 
-    You also need an account in that workspace. Signing in with an email that
-    does not belong to it will not produce a working connection.
+    You also need an active account in that workspace. Signing in with an email
+    that does not belong to it will not produce a working connection.
   </Accordion>
   <Accordion title="It connected, but the assistant will not use it">
-    Name NeetoPlanner in the prompt, for example "Who is in my NeetoPlanner workspace?"
+    Name NeetoPlanner in the prompt, for example "List my NeetoPlanner projects."
     Check the connector is enabled for the conversation, and that your
     organization has not restricted it centrally.
   </Accordion>
@@ -59,6 +60,13 @@ client, so check yours on [Connect your assistant](/mcp/connect).
     it reserves `url` for SSE. Windsurf needs `serverUrl`. The others use `url`.
 
     Then check the URL itself is `https://connect.neetoplanner.com/mcp/messages`.
+    The server answers JSON over `POST` only and does not open a server-sent
+    event stream. A client set up for SSE sends a `GET`, which the server
+    refuses with `405 Method Not Allowed` and this message:
+
+    ```
+    This MCP server uses the stateless Streamable HTTP JSON response mode. Send JSON-RPC messages with POST; server-sent event streams and session termination are not supported.
+    ```
   </Accordion>
   <Accordion title="It asks you to sign in when you meant to use a key">
     The client falls back to OAuth when it finds no credential. Add the
@@ -68,7 +76,7 @@ client, so check yours on [Connect your assistant](/mcp/connect).
   </Accordion>
   <Accordion title="It sends a key when you meant to sign in">
     The opposite case. Remove the `headers` block entirely, restart the client,
-    and approve the sign in when it prompts. For Claude Code run `/mcp` and pick
+    and approve the sign-in when it prompts. For Claude Code run `/mcp` and pick
     the server; for Codex run `codex mcp login neetoplanner`.
   </Accordion>
   <Accordion title="Windsurf shows no NeetoPlanner tools">
@@ -85,10 +93,10 @@ client, so check yours on [Connect your assistant](/mcp/connect).
 
 <AccordionGroup>
   <Accordion title="The API key is rejected">
-    Copy the key again from workspace settings; a truncated or wrapped key fails
-    the same way as a wrong one. Check it has not been revoked, and that it
-    belongs to the workspace you are trying to reach, since a key is valid in one
-    workspace only.
+    Copy the key again from **Admin panel** > **API keys**; a truncated or wrapped key fails
+    the same way as a wrong one. Check it has not been deleted or passed its
+    expiry date, and that it belongs to the workspace you are trying to reach,
+    since a key is valid in one workspace only.
 
     The header is `Authorization: Bearer YOUR_API_KEY`. The `X-Api-Key` header
     the [REST API](/getting-started/authentication) uses is not what MCP clients
@@ -100,13 +108,19 @@ client, so check yours on [Connect your assistant](/mcp/connect).
     sign in fresh.
   </Accordion>
   <Accordion title="A tool is refused for a missing permission">
-    The connection was authorized without **Create and update** or **Delete**, so
-    a tool that needs one is refused with a message naming what is missing.
-    Reconnect and tick that box on the **Authorize access** screen. See
-    [What you approve](/mcp/authentication#what-you-approve).
+    The connection was authorized without **Create and update**, so a tool that
+    needs it is refused with a message such as:
 
-    An API key connection is not affected. It is granted every permission the
-    picker offers, so there is nothing left to tick and nothing to refuse.
+    ```
+    This connection was not granted the 'write' permission, which CreateTask requires. Reconnect and approve it to use this tool.
+    ```
+
+    Reconnect and tick **Create and update** on the **Authorize access** screen.
+    If the box is not on the screen, the client did not ask for that
+    permission. See [What you approve](/mcp/authentication#what-you-approve).
+
+    An API key connection is not affected. It has every permission the screen
+    offers, so nothing is refused for a missing one.
   </Accordion>
 </AccordionGroup>
 
@@ -118,29 +132,101 @@ client, so check yours on [Connect your assistant](/mcp/connect).
     default unless you name one. Ask "Which NeetoPlanner workspaces can you see?",
     then name the one you mean in the prompt.
 
+    A workspace the connection cannot reach is refused with
+    `Workspace '<subdomain>' is not connected. Connected workspaces: ...`. A
+    connected workspace where your account is not active is refused with
+    `Your account is not active in the '<subdomain>' workspace.`
+
     An API key connection reaches exactly one workspace, the one the key belongs
     to.
   </Accordion>
-  <Accordion title="Check your own permissions">
-    Over OAuth every tool runs with your permissions, so a record outside your
-    reach is missing from listings rather than returned. Viewing team members
-    needs a role that can view them, and inviting, updating or deactivating needs
-    one that can manage them.
+  <Accordion title="Check your project membership">
+    Over OAuth the assistant sees only the projects you are a member of. A
+    project you are not a member of is left out of lists, and a tool given its
+    ID is refused with:
 
-    If you connected with an API key, no user permissions apply, so this is not
-    the cause.
+    ```
+    You are not authorized to perform this action in this workspace. Ask a workspace admin to grant you the required permission.
+    ```
+
+    Templates are the exception: given a template's `sid`, the assistant can
+    read it even if you are not a member.
+
+    Ask a project admin to add you to the project. If the assistant has to reach
+    every project in the workspace, connect with an API key instead.
+  </Accordion>
+  <Accordion title="Check archived, trashed and template projects">
+    By default the assistant lists active projects only, which leaves out
+    templates and archived or trashed projects. Ask for them by name, for
+    example "List my archived NeetoPlanner projects." Sections work the same
+    way. Archived and trashed tasks never appear in task lists.
+
+    Over OAuth, templates are listed only if you can manage templates.
   </Accordion>
 </AccordionGroup>
 
-## Adding people fails
+## A change is refused
 
-`CreateTeamMember` is all-or-nothing: if any address is malformed or the role is
-not one your workspace has, nobody is added. The error names the addresses at
-fault, or lists the roles that exist. Nothing changed, so it is safe to fix and
-ask again.
+Over OAuth, changes follow your role in the project. With an API key they follow
+the role of the project member the change names. With NeetoPlanner's project
+roles, a Viewer can only read, a Commenter can also comment, and an Editor or
+Project admin can also create sections and create and update tasks. In a
+template, creating sections and creating or updating tasks needs the workspace
+permission to manage templates instead.
 
-Role names are case-sensitive and must match a role on the Roles page in
-workspace settings.
+| The assistant reports | What it means |
+| --- | --- |
+| `You are not authorized to perform this action in this workspace.` | The acting person's project role does not allow the change, they are not a member of the project, the project is a template and they cannot manage templates, or they are trying to edit someone else's comment. |
+| `creator_email is required when connected with an API key.` | An API key connection needs to know who it acts for. Name the person in your prompt. `UpdateTask` and the comment tools ask for `user_email` instead. |
+| `Could not find the requested user.` | The email given as `creator_email` or `user_email` is not an active user in the workspace. |
+| `Assignee must be an active member of this project.` | Add the person to the project first, or pick a current member. |
+| `Unknown project tags: ...` | Tags must already exist in the project. The tools do not create tags. |
+| `due_date must be a valid date in YYYY-MM-DD format.` | Ask for a specific calendar date. |
+| `This comment has changed. Read ListComments and retry with its current lock_version.` | The comment changed after the assistant read it. Ask it to read the comment again before editing. |
+| `Pass at least one field to change.` | The update named nothing to change. |
+| `Could not find the requested project.` | The project does not exist in this workspace, or it is archived or trashed and the tool needs an active project. Check the workspace and the project's state. |
+| `Could not find the requested section.` | The section does not exist in the project, or it is archived or trashed. `CreateTask`, and `UpdateTask` when it moves a task, need an active section of the same project. |
+| `Could not find the requested task.` | No task with that number exists in the project. Check the project and the task number. |
+| `This project has no standard assignee field.` or `This project has no standard due-date field.` | The project has no **Assigned to** or **Due date** field, so the assistant cannot set one. |
+
+## A retry made a duplicate
+
+`CreateSection` and `CreateComment` create a new record on every successful
+call, and so does `UpdateTask` when it adds subtasks. If an answer was cut off
+and the assistant tried again, check the project for duplicates. `CreateTask` is
+safe to retry when the assistant passes the same `idempotency_key`: the retry
+returns the task the first call created.
+
+## A request is slow or cut short
+
+<AccordionGroup>
+  <Accordion title="The request did not finish in time">
+    A request that takes more than 30 seconds is stopped, and the assistant gets
+    an error instead of an answer. Narrow the request, for example to one
+    section of a project or to pending tasks only.
+  </Accordion>
+  <Accordion title="The answer was truncated">
+    The text of a tool response is cut at 256 KB, with a note saying so. Ask
+    for a smaller page or a narrower filter.
+  </Accordion>
+  <Accordion title="Too many requests">
+    The server accepts 300 requests a minute per credential. Past that it
+    answers `429 Too Many Requests` with a `Retry-After` header. Wait and try
+    again, or ask the assistant to work in fewer steps.
+  </Accordion>
+</AccordionGroup>
+
+## Check that the server is reachable
+
+The server publishes its OAuth metadata without any credential:
+
+```bash
+curl -s https://connect.neetoplanner.com/.well-known/oauth-authorization-server
+```
+
+A JSON document whose `issuer` is `https://connect.neetoplanner.com` means the
+server is reachable, so look at the client setup next. No answer, or an error
+page, means the server cannot be reached from your network.
 
 ## Still stuck
 
