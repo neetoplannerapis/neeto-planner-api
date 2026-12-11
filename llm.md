@@ -4,7 +4,7 @@
 
 1. **Never make direct changes to the `bundled` folder.** The `bundled` folder is auto-generated and should not be edited manually.
 
-2. **Always make OpenAPI changes in the `docs` and `schemas` folders.** The API reference is generated from the OpenAPI sources in `docs`, which reference the shared fragments in `schemas`; that is where those edits belong. Prose pages live outside them, in their own top-level directories (`getting-started`, `cli`, `cli-reference`, `mcp`).
+2. **Always make OpenAPI changes in the `docs` and `schemas` folders.** The API reference is generated from the OpenAPI sources in `docs`, which reference the shared fragments in `schemas`; that is where those edits belong. Prose pages live outside them, in their own top-level directories (`getting-started`, `cli`, `cli-reference`).
 
 3. **After making changes, run `yarn build`.** That bundles OpenAPI into `bundled/` and regenerates CLI snippets from `cli/catalog.json`. `yarn build:dev` only watches YAML and does not run `cli:build`.
 
@@ -22,10 +22,3 @@
 
 5. **New top-level command groups need a page mapping.** Add them to `groupToPage` in `scripts/generate-cli-reference.mjs` (or to `utilityGroups` for CLI-only commands) and to the `Commands` group in `docs.json`, otherwise the generator warns, links them to the utility page, and exits non-zero.
 
-## MCP Documentation Rules
-
-1. **Edit `mcp/**` by hand.** There is no generator and no `tools.json`. Do not invent tool names, arguments, config keys, or error messages.
-
-2. **Fact-check `mcp/**` against the NeetoPlanner app and neeto-commons-backend.** In the neeto-planner-web repo, `app/tools/*.rb` and `app/tools/concerns/` define the NeetoPlanner tools, their arguments and their output, and `config/initializers/mcp.rb` holds the server instructions and the documentation URL. Tool error messages come from `config/locales/en.yml` (keys under `external.*`). The neeto-commons-backend gem provides the rest of the server: the endpoint (`https://connect.neetoplanner.com/mcp/messages`), sign-in, the shared `ListWorkspaces` and `ReportFeedback` tools, the optional `workspace` argument on every tool, and the shared error handling.
-
-3. **Check per-client setup against the public MCP page once it is live.** [neeto.com/neetoplanner/mcp](https://www.neeto.com/neetoplanner/mcp) is not published yet and redirects to the general AI tools page. When it is live, keep the server URL, the per-client config file paths and the JSON keys in step with it.

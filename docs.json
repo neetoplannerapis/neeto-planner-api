@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "name": "NeetoPlanner Docs",
-  "description": "Developer docs for NeetoPlanner: the REST API, the MCP server and the CLI.",
+  "description": "Developer docs for NeetoPlanner: the REST API and the CLI.",
   "theme": "mint",
   "colors": {
     "primary": "#10B981",
@@ -118,31 +118,15 @@
             ]
           }
         ]
-      },
-      {
-        "tab": "MCP",
-        "icon": "plug",
-        "groups": [
-          {
-            "group": "Getting Started",
-            "icon": "rocket",
-            "pages": [
-              "mcp/introduction",
-              "mcp/authentication",
-              "mcp/connect",
-              "mcp/examples",
-              "mcp/troubleshooting"
-            ]
-          },
-          {
-            "group": "Reference",
-            "icon": "wrench",
-            "pages": ["mcp/tools"]
-          }
-        ]
       }
     ]
   },
+  "redirects": [
+    {
+      "source": "/mcp/:slug*",
+      "destination": "https://www.neeto.com/neetoplanner/mcp"
+    }
+  ],
   "api": {
     "params": {
       "expanded": "all"

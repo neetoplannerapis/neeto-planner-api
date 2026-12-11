@@ -12,7 +12,6 @@ paths:
   - getting-started/**
   - cli/**
   - cli-reference/**
-  - mcp/**
   - snippets/**
   - assets/**
   - schemas/**
