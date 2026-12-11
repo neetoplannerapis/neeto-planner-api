@@ -1,6 +1,6 @@
 ---
 title: "HTTP response codes"
-description: "Learn about the HTTP status codes and error bodies the NeetoPlanner API returns."
+description: "Learn about the HTTP status codes returned by the NeetoPlanner API."
 ---
 
 ## Success codes
@@ -25,7 +25,7 @@ description: "Learn about the HTTP status codes and error bodies the NeetoPlanne
 ## Error codes
 
 <ResponseField name="401 Unauthorized">
-  The API key is missing, invalid, expired or from another workspace. See
+  The API key is missing, invalid, expired, or from another workspace. See
   [Authentication](/api/authentication#error-responses) for the
   messages.
 </ResponseField>
@@ -46,7 +46,7 @@ description: "Learn about the HTTP status codes and error bodies the NeetoPlanne
 
 <ResponseField name="404 Not Found">
   The resource or URL does not exist. The message names what was not found:
-  - A project `sid`, section `sid` or task `handle` that does not exist in the
+  - A project `sid`, section `sid`, or task `handle` that does not exist in the
     workspace, for example `"Project does not exist."`.
   - When you create a section or a task, a project that is archived or in the
     trash: `"Project does not exist."`.
@@ -106,8 +106,7 @@ description: "Learn about the HTTP status codes and error bodies the NeetoPlanne
 
 ## Error response format
 
-Error responses are JSON objects with one `error` field when you send
-`Accept: application/json`:
+When an error occurs, the API returns a JSON response with error details:
 
 ```json 404 Not Found
 {
@@ -128,6 +127,7 @@ Error responses are JSON objects with one `error` field when you send
 </Note>
 
 <Tip>
-  When debugging an API issue, check the status code first. It usually tells you
-  what went wrong before you read the response body.
+  When debugging API issues, the HTTP status code often provides the first clue
+  about what went wrong. Start by checking the status code before diving into
+  the response body.
 </Tip>

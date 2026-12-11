@@ -1,37 +1,26 @@
 ---
 title: "Authentication"
-description: "Create a NeetoPlanner API key and use it to authenticate your API requests."
+description: "Learn how to authenticate your requests to the NeetoPlanner API using API keys."
 ---
 
-Every API request needs an API key in the `X-Api-Key` header. API keys belong
-to a workspace, so a key works only with the workspace it was created in.
+## Generating an API key
 
-## Generate an API key
+To use the NeetoPlanner APIs, you must first generate an API key. You need a role with the **Manage API keys** permission. The **Admin** role has it.
 
-You need a role with the **Manage API keys** permission. The **Admin** role has it.
-
-1. In NeetoPlanner, click **Admin panel** in the sidebar, then click **API keys**.
+1. Go to the **Admin panel** and click **API keys**.
 2. Click **Add API key**. The **Add new API key** pane opens.
 3. Enter a **Name** for the key. You can also add **Notes**.
-4. Under **Token expiration**, choose **7 days**, **30 days**, **90 days**,
-   **1 year**, **No expiration** or **Custom**. **30 days** is selected by
-   default. For **Custom**, pick an **Expiry date**.
+4. Under **Token expiration**, choose **7 days**, **30 days**, **90 days**, **1 year**, **No expiration**, or **Custom**. **30 days** is selected by default. For **Custom**, pick an **Expiry date**.
 5. Click **Save changes**.
-6. Copy the key from the **API keys** list using the copy icon. The key stays in
-   the list, so you can copy it again later.
+6. Copy the key from the **API keys** list using the copy icon. The key stays in the list, so you can copy it again later.
 
 NeetoPlanner API keys start with `NPLANNER-`.
 
-[Learn more about API keys in the help center.](https://help.neetoplanner.com/articles/api-keys)
+[Learn more about API keys here.](https://help.neetoplanner.com/articles/api-keys)
 
-<Note>
-  The [CLI](/cli/authentication) and the [MCP server](https://www.neeto.com/neetoplanner/mcp) have
-  their own ways to sign in. This page covers the REST API.
-</Note>
+## Making authenticated API requests
 
-## Make an authenticated request
-
-Send the key in the `X-Api-Key` header of every request:
+To authenticate your API requests, include a valid API key in the `X-Api-Key` header.
 
 ```bash
 curl https://{your-subdomain}.neetoplanner.com/api/external/v1/projects \
@@ -41,12 +30,19 @@ curl https://{your-subdomain}.neetoplanner.com/api/external/v1/projects \
 
 ## Header format
 
+Include your API key in the `X-Api-Key` header of every request:
+
 ```http
 X-Api-Key: your-api-key
 ```
 
+<Tip>
+  Generate separate API keys for different workspaces. An API key generated in
+  one workspace will not work in another.
+</Tip>
+
 <Warning>
-  API keys give access to your workspace's data. Treat them like passwords and
+  API keys provide access to sensitive data. Treat them like passwords and
   follow security best practices.
 </Warning>
 
@@ -54,16 +50,16 @@ X-Api-Key: your-api-key
 
 An API key acts for the whole workspace, not for one person.
 
-- **Reading:** A key can read every project, section and task in the workspace,
+- **Reading:** A key can read every project, section, and task in the workspace,
   including projects that the person who created the key is not a member of.
-- **Writing:** Creating a section, creating a task and updating a task need a
+- **Writing:** Creating a section, creating a task, and updating a task need a
   `user_email` parameter. NeetoPlanner makes the change as that team member:
   - The email must belong to an active team member of the workspace. If it does
     not, you get `404` with `"User does not exist."`.
   - That member's project permissions apply. If they are not allowed to make
     the change, for example because they are not a member of the project, you
     get `403` with `"Access denied. You are not authorized to perform this action."`.
-  - Activity, notifications and automation rules treat that member as the
+  - Activity, notifications, and automation rules treat that member as the
     person who made the change.
 
 ## Expiry and deletion
@@ -79,7 +75,7 @@ undone, and requests that use it are rejected from then on.
 
 ### 401 Unauthorized
 
-A missing, invalid or expired API key, or a key from another workspace, gets a `401` response:
+If your API key is missing, invalid, expired, or from another workspace, you'll receive a 401 error:
 
 ```json
 {
@@ -111,7 +107,7 @@ Two cases get a more specific message, still with status `401`:
 
 <AccordionGroup>
   <Accordion title="Invalid API key">
-    **Problem**: The API key is missing, mistyped, expired or deleted. <br />
+    **Problem**: The API key is missing, mistyped, expired, or deleted. <br />
     **Solution**: Copy the key again from **Admin panel** > **API keys** and
     check its **Status**. Create a new key if it has expired or was deleted.
   </Accordion>

@@ -1,6 +1,6 @@
 ---
 title: "Workspace subdomain"
-description: "Find your NeetoPlanner workspace subdomain and use it in API requests."
+description: "Learn how to find your workspace subdomain."
 ---
 
 ## What is a subdomain?
@@ -13,51 +13,51 @@ https://spinkart.neetoplanner.com
 
 **spinkart** is the subdomain.
 
-The subdomain tells NeetoPlanner which workspace a request is for, so every API request needs it.
+This subdomain is crucial for making API requests, as it identifies your specific workspace within NeetoPlanner.
 
-## Find your subdomain
+## Step-by-step instructions
 
 <Steps>
-  <Step title="Open your workspace">
-    Sign in to NeetoPlanner and look at the URL in your browser's address bar.
+  <Step title="Locate your workspace URL">
+    You can usually find this in your browser's address bar when logged into your workspace.
 
     Example:
     ```
-    https://your-subdomain.neetoplanner.com/projects
+    https://your-subdomain.neetoplanner.com
     ```
   </Step>
 
-  <Step title="Find the main domain">
-    The main domain is `neetoplanner.com`.
+  <Step title="Identify the main domain">
+    Our main domain is: `neetoplanner.com`
   </Step>
 
-  <Step title="Take the part before the main domain">
-    Everything before `.neetoplanner.com` is your subdomain.
+  <Step title="Extract the part before the main domain">
+    Everything before `neetoplanner.com` is your subdomain.
 
     **Example:**
-    - URL: `https://green-earth.neetoplanner.com/projects`
+    - URL: `https://green-earth.neetoplanner.com`
     - Subdomain: `green-earth`
   </Step>
 </Steps>
 
-## Use your subdomain in API requests
+## Using your subdomain in API requests
 
-Put your subdomain at the start of the base URL. Projects, sections and tasks use:
+Once you've identified your subdomain, you'll use it in all API requests. Projects, sections, and tasks use this base URL:
 
 ```
 https://{your-subdomain}.neetoplanner.com/api/external/v1
 ```
 
-Team members use:
+Team members use this base URL:
 
 ```
 https://{your-subdomain}.neetoplanner.com/api/external/v2
 ```
 
-For example, if your subdomain is `acmecorp`, you list projects with:
+For example, if your subdomain is `mycompany`, your base URL for projects, sections, and tasks would be:
 
 ```
-https://acmecorp.neetoplanner.com/api/external/v1/projects
+https://mycompany.neetoplanner.com/api/external/v1
 ```
 
 <Note>
@@ -66,6 +66,16 @@ https://acmecorp.neetoplanner.com/api/external/v1/projects
   the custom domain also work. Either way, the `url` fields in responses point
   to your custom domain.
 </Note>
+
+## Common examples
+
+Here are some common subdomain patterns:
+
+| Type       | Example URL                               | Subdomain        |
+| ---------- | ----------------------------------------- | ---------------- |
+| Company    | `https://acmecorp.neetoplanner.com`       | `acmecorp`       |
+| Department | `https://marketing.neetoplanner.com`      | `marketing`      |
+| Team       | `https://product-team.neetoplanner.com`   | `product-team`   |
 
 ## When the subdomain is wrong
 

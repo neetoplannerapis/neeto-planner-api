@@ -1,33 +1,33 @@
 ---
 title: "Pagination"
-description: "Page through long lists of projects, sections, tasks and team members in the NeetoPlanner API."
+description: "Learn how to handle paginated responses in the NeetoPlanner API."
 ---
 
-Endpoints that return a list send it one page at a time. These endpoints are paginated:
+These endpoints return their lists one page at a time:
 
 - [List projects](/api/projects/list)
 - [List sections](/api/sections/list)
-- [Get section details](/api/sections/get), which pages through the section's tasks
+- [Get section](/api/sections/get), which pages through the section's tasks
 - [List tasks](/api/tasks/list)
 - [List team members](/api/team-members/list)
 
 ## Pagination parameters
 
-Control paging with these query parameters:
+You can control pagination using the following query parameters:
 
 <ParamField query="page_number" type="integer" default="1">
-  The page you want, starting from 1. Use a whole number of 1 or more.
+  The page of results you want to retrieve (starting from 1).
 </ParamField>
 
 <ParamField query="page_size" type="integer" default="30">
-  The number of items per page. The maximum is 100. A larger value returns 100
-  items per page. Zero, a negative number or a non-number gives the default of
-  30.
+  The number of items to return per page. The maximum is 100. A larger value
+  returns 100 items per page. Zero, a negative number, or a non-number gives
+  the default of 30.
 </ParamField>
 
 ## Example usage
 
-This request gets the second page of projects, with 25 projects per page:
+Here's how to retrieve paginated results:
 
 <CodeGroup>
 ```bash cURL
@@ -72,9 +72,11 @@ print(data)
 ```
 </CodeGroup>
 
+This retrieves the second page of projects, with 25 results per page.
+
 ## Response structure
 
-A paginated response has the list and a `pagination` object:
+Paginated responses include metadata about the pagination:
 
 ```json Response example
 {
@@ -113,13 +115,16 @@ A paginated response has the list and a `pagination` object:
   maximum are applied.
 </ResponseField>
 
-## Pages past the end
+## Default behavior
 
-If `page_number` is greater than `total_pages`, the request still succeeds with
-`200 OK`. The list is empty, and `current_page_number` is the page you asked for.
+<Note>
+  - If you leave out `page_number`, you get the first page.
+  - If you leave out `page_size`, each page has 30 items.
+  - If `page_number` is greater than `total_pages`, you get `200 OK` with an empty list.
+</Note>
 
-## Get every page
+## Best practices
 
-1. Request page 1. Use `page_size=100` to make as few requests as possible.
-2. Read `pagination.total_pages` from the response.
-3. Request the next page until `page_number` reaches `total_pages`.
+1. **Start with reasonable page sizes**: Use page sizes between 10-100 items for optimal performance.
+2. **Handle empty results**: Always check if the returned array is empty to detect the end of data.
+3. **Use total_pages**: Read `pagination.total_pages` from the first response and request pages until `page_number` reaches it.
