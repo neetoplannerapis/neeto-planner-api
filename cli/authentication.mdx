@@ -15,7 +15,7 @@ neetoplanner login --subdomain acme
 
 The subdomain is the part of your workspace URL before `neetoplanner.com`, so
 `acme` for `acme.neetoplanner.com`. See
-[Workspace subdomain](/getting-started/workspace-subdomain). Leave
+[Workspace subdomain](/api/workspace-subdomain). Leave
 `--subdomain` off and the CLI asks for it:
 
 ```
@@ -164,6 +164,6 @@ point it at a server you trust.
 
 | Interface | Credential | Scope |
 | --- | --- | --- |
-| [REST API](/getting-started/authentication) | API key in the `X-Api-Key` header | The whole workspace |
+| [REST API](/api/authentication) | API key in the `X-Api-Key` header | The whole workspace |
 | CLI | Browser sign-in, stored per workspace | The signed-in user |
 | [MCP](https://www.neeto.com/neetoplanner/mcp) | OAuth, or an API key | The approving user, or the whole workspace |

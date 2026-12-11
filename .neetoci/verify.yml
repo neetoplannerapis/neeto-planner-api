@@ -7,9 +7,8 @@ paths:
   - .neetoci/scripts/*
   - scripts/**
   - docs/**
-  - api-reference/**
+  - api/**
   - bundled/**
-  - getting-started/**
   - cli/**
   - cli-reference/**
   - snippets/**

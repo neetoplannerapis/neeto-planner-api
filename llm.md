@@ -4,7 +4,7 @@
 
 1. **Never make direct changes to the `bundled` folder.** The `bundled` folder is auto-generated and should not be edited manually.
 
-2. **Always make OpenAPI changes in the `docs` and `schemas` folders.** The API reference is generated from the OpenAPI sources in `docs`, which reference the shared fragments in `schemas`; that is where those edits belong. Prose pages live outside them, in their own top-level directories (`getting-started`, `cli`, `cli-reference`).
+2. **Always make OpenAPI changes in the `docs` and `schemas` folders.** The API reference is generated from the OpenAPI sources in `docs`, which reference the shared fragments in `schemas`; that is where those edits belong. Prose pages live outside them, in their own top-level directories (`api`, `cli`, `cli-reference`).
 
 3. **After making changes, run `yarn build`.** That bundles OpenAPI into `bundled/` and regenerates CLI snippets from `cli/catalog.json`. `yarn build:dev` only watches YAML and does not run `cli:build`.
 

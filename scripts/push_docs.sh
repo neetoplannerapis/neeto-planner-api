@@ -4,7 +4,7 @@ set -euo pipefail
 readonly TARGET_REPOSITORY="neetoplannerapis/neeto-planner-api"
 readonly TARGET_BRANCH="main"
 readonly TARGET_URL="https://github.com/${TARGET_REPOSITORY}.git"
-readonly DOCUMENTATION_URL="https://apidocs.neetoplanner.com/getting-started/introduction"
+readonly DOCUMENTATION_URL="https://apidocs.neetoplanner.com/api/introduction"
 
 if (( $# != 2 )); then
   echo "This is an internal helper. Run 'yarn docs:publish' instead." >&2

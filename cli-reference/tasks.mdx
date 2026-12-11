@@ -8,7 +8,7 @@ import TasksCreate from "/snippets/cli/tasks/create.mdx";
 import TasksUpdate from "/snippets/cli/tasks/update.mdx";
 
 A task belongs to a project and sits in one of its sections. For fields and
-response details, see the [Tasks API reference](/api-reference/tasks/list).
+response details, see the [Tasks API reference](/api/tasks/list).
 
 A task is identified by its handle, a number such as `42`. The handle appears in
 the `HANDLE` column of `tasks list` and at the end of the task's URL, such as
@@ -180,7 +180,7 @@ To read every page in a script, increase `--page` until it reaches
 ## Create a task
 
 Creates a task in a section. For request details, see the
-[Create a task API reference](/api-reference/tasks/add).
+[Create a task API reference](/api/tasks/create).
 
 ```bash
 neetoplanner tasks create "Write the release notes" \
@@ -306,7 +306,7 @@ handle=$(neetoplanner tasks create "Check the mobile layout" \
 
 Changes a task's title, assignee, due date, tags or completion state. Only the
 flags you pass are changed. For request details, see the
-[Update a task API reference](/api-reference/tasks/update).
+[Update a task API reference](/api/tasks/update).
 
 ```bash
 neetoplanner tasks update 42 --project k4w9x2p --completed

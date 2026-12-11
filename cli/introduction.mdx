@@ -4,7 +4,7 @@ description: "Work with projects, sections and tasks from the terminal."
 ---
 
 The NeetoPlanner CLI is a single binary, `neetoplanner`, that calls the same
-[external API](/getting-started/introduction) as the REST endpoints. It signs
+[external API](/api/introduction) as the REST endpoints. It signs
 you in through the browser, stores a session per workspace, and prints results
 as tables, JSON or TOON. It runs on macOS, Linux and Windows, and its source is
 on [GitHub](https://github.com/neetozone/neeto-planner-cli).
@@ -74,8 +74,8 @@ NeetoPlanner.
   sign in again at least once every 30 days. See
   [How long a session lasts](/cli/authentication#how-long-a-session-lasts).
   For a job that must run unattended for longer, call the
-  [REST API](/getting-started/introduction) with an
-  [API key](/getting-started/authentication) instead. A key can be set to
+  [REST API](/api/introduction) with an
+  [API key](/api/authentication) instead. A key can be set to
   **No expiration**.
 - **The output feeds another program.** `neetoplanner tasks list --pending --quiet | jq -r '.[].handle'`
   hands the task handles straight to the next command, and
@@ -116,7 +116,7 @@ NeetoPlanner.
 
 ## Prerequisites
 
-- A NeetoPlanner workspace and your [workspace subdomain](/getting-started/workspace-subdomain).
+- A NeetoPlanner workspace and your [workspace subdomain](/api/workspace-subdomain).
 - An account in that workspace. The CLI acts as you, so it lists the projects
   you are a member of (plus templates, if you can manage them), and a command
   fails if your role in the project does not allow the change.

@@ -2,7 +2,7 @@
 task_handle_param:
   in: path
   name: handle
-  description: Number of the task. Get it from the `handle` field of [List tasks](/api-reference/tasks/list), or from the task URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}/tasks/{handle}`. In a template, the URL starts with `/admin-panel/general/templates/{project_sid}` instead of `/projects/{project_sid}`.
+  description: Number of the task. Get it from the `handle` field of [List tasks](/api/tasks/list), or from the task URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}/tasks/{handle}`. In a template, the URL starts with `/admin-panel/general/templates/{project_sid}` instead of `/projects/{project_sid}`.
   required: true
   schema:
     type: integer
@@ -173,7 +173,7 @@ components:
               example: "Prepare the Q1 roadmap"
             section_sid:
               type: string
-              description: Unique identifier of an active section in the project. Get it from [List sections](/api-reference/sections/list).
+              description: Unique identifier of an active section in the project. Get it from [List sections](/api/sections/list).
               example: "nyc4qau"
             description:
               type: string

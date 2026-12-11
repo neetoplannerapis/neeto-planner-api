@@ -37,54 +37,54 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "API Reference",
+        "tab": "API",
         "icon": "code",
         "groups": [
           {
-            "group": "Getting Started",
+            "group": "Getting started",
             "icon": "rocket",
             "pages": [
-              "getting-started/introduction",
-              "getting-started/workspace-subdomain",
-              "getting-started/authentication",
-              "getting-started/pagination",
-              "getting-started/response-codes"
+              "api/introduction",
+              "api/workspace-subdomain",
+              "api/authentication",
+              "api/pagination",
+              "api/response-codes"
             ]
           },
           {
             "group": "Projects",
             "icon": "folder",
             "pages": [
-              "api-reference/projects/list"
+              "api/projects/list"
             ]
           },
           {
             "group": "Sections",
             "icon": "table-columns",
             "pages": [
-              "api-reference/sections/list",
-              "api-reference/sections/get",
-              "api-reference/sections/add"
+              "api/sections/list",
+              "api/sections/get",
+              "api/sections/create"
             ]
           },
           {
             "group": "Tasks",
             "icon": "square-check",
             "pages": [
-              "api-reference/tasks/list",
-              "api-reference/tasks/add",
-              "api-reference/tasks/update"
+              "api/tasks/list",
+              "api/tasks/create",
+              "api/tasks/update"
             ]
           },
           {
-            "group": "Team Members",
+            "group": "Team members",
             "icon": "user-group",
             "pages": [
-              "api-reference/team-members/list",
-              "api-reference/team-members/add",
-              "api-reference/team-members/get",
-              "api-reference/team-members/update",
-              "api-reference/team-members/remove"
+              "api/team-members/list",
+              "api/team-members/get",
+              "api/team-members/add",
+              "api/team-members/update",
+              "api/team-members/remove"
             ]
           }
         ]

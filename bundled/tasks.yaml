@@ -8,7 +8,7 @@ servers:
     variables:
       your-subdomain:
         default: spinkart
-        description: Replace **spinkart** with your [workspace's subdomain](/getting-started/workspace-subdomain).
+        description: Replace **spinkart** with your [workspace's subdomain](/api/workspace-subdomain).
 tags:
   - name: Tasks
     description: APIs to read, create and update tasks in a project.
@@ -324,7 +324,7 @@ components:
     api_key_header:
       in: header
       name: X-Api-Key
-      description: Use the X-Api-Key header to provide your workspace API key. Refer to [Authentication](/getting-started/authentication) for more information.
+      description: Use the X-Api-Key header to provide your workspace API key. Refer to [Authentication](/api/authentication) for more information.
       required: true
       schema:
         type: string
@@ -342,7 +342,7 @@ components:
     project_sid_param:
       in: path
       name: project_sid
-      description: Unique identifier (`sid`) of the project. Get it from the `sid` field of [List projects](/api-reference/projects/list), or from the project URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}`. For a template, the URL is `https://{your-subdomain}.neetoplanner.com/admin-panel/general/templates/{project_sid}`.
+      description: Unique identifier (`sid`) of the project. Get it from the `sid` field of [List projects](/api/projects/list), or from the project URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}`. For a template, the URL is `https://{your-subdomain}.neetoplanner.com/admin-panel/general/templates/{project_sid}`.
       required: true
       schema:
         type: string
@@ -369,7 +369,7 @@ components:
     task_handle_param:
       in: path
       name: handle
-      description: Number of the task. Get it from the `handle` field of [List tasks](/api-reference/tasks/list), or from the task URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}/tasks/{handle}`. In a template, the URL starts with `/admin-panel/general/templates/{project_sid}` instead of `/projects/{project_sid}`.
+      description: Number of the task. Get it from the `handle` field of [List tasks](/api/tasks/list), or from the task URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}/tasks/{handle}`. In a template, the URL starts with `/admin-panel/general/templates/{project_sid}` instead of `/projects/{project_sid}`.
       required: true
       schema:
         type: integer
@@ -591,7 +591,7 @@ components:
               example: Prepare the Q1 roadmap
             section_sid:
               type: string
-              description: Unique identifier of an active section in the project. Get it from [List sections](/api-reference/sections/list).
+              description: Unique identifier of an active section in the project. Get it from [List sections](/api/sections/list).
               example: nyc4qau
             description:
               type: string

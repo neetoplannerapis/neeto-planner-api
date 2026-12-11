@@ -1,6 +1,6 @@
 # NeetoPlanner API Docs
 
-This repository contains the documentation for the [NeetoPlanner APIs](https://apidocs.neetoplanner.com/getting-started/introduction), built using [Mintlify](https://mintlify.com/).
+This repository contains the documentation for the [NeetoPlanner APIs](https://apidocs.neetoplanner.com/api/introduction), built using [Mintlify](https://mintlify.com/).
 
 ## Development Setup
 

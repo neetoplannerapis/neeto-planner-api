@@ -26,7 +26,7 @@ description: "Learn about the HTTP status codes and error bodies the NeetoPlanne
 
 <ResponseField name="401 Unauthorized">
   The API key is missing, invalid, expired or from another workspace. See
-  [Authentication](/getting-started/authentication#error-responses) for the
+  [Authentication](/api/authentication#error-responses) for the
   messages.
 </ResponseField>
 
@@ -124,7 +124,7 @@ Error responses are JSON objects with one `error` field when you send
   JSON. Two responses are never JSON. A `403` caused by an IP restriction is
   plain text. A request to a subdomain that does not belong to any workspace is
   redirected (`302 Found`) to an error page. See
-  [Workspace subdomain](/getting-started/workspace-subdomain#when-the-subdomain-is-wrong).
+  [Workspace subdomain](/api/workspace-subdomain#when-the-subdomain-is-wrong).
 </Note>
 
 <Tip>

@@ -12,10 +12,10 @@ response codes. Every request needs an API key.
 
 | Resource     | Operations                                                                                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Projects     | [List projects](/api-reference/projects/list)                                                                                                                |
-| Sections     | [List sections](/api-reference/sections/list), [get section details with its tasks](/api-reference/sections/get), [create a section](/api-reference/sections/add) |
-| Tasks        | [List tasks](/api-reference/tasks/list), [create a task](/api-reference/tasks/add), [update a task](/api-reference/tasks/update)                               |
-| Team members | [List](/api-reference/team-members/list), [add](/api-reference/team-members/add), [get](/api-reference/team-members/get), [update](/api-reference/team-members/update) and [remove](/api-reference/team-members/remove) team members |
+| Projects     | [List projects](/api/projects/list)                                                                                                                |
+| Sections     | [List sections](/api/sections/list), [get section details with its tasks](/api/sections/get), [create a section](/api/sections/create) |
+| Tasks        | [List tasks](/api/tasks/list), [create a task](/api/tasks/create), [update a task](/api/tasks/update)                               |
+| Team members | [List](/api/team-members/list), [add](/api/team-members/add), [get](/api/team-members/get), [update](/api/team-members/update) and [remove](/api/team-members/remove) team members |
 
 Sections and tasks belong to a project, so their paths are nested under it:
 `/projects/{project_sid}/sections` and `/projects/{project_sid}/tasks`. Inside
@@ -48,8 +48,8 @@ curl https://acmecorp.neetoplanner.com/api/external/v1/projects \
 
 You need two things:
 
-1. Your [workspace subdomain](/getting-started/workspace-subdomain).
-2. An [API key](/getting-started/authentication).
+1. Your [workspace subdomain](/api/workspace-subdomain).
+2. An [API key](/api/authentication).
 
 ## Rate limiting
 

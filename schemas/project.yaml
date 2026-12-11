@@ -2,7 +2,7 @@
 project_sid_param:
   in: path
   name: project_sid
-  description: Unique identifier (`sid`) of the project. Get it from the `sid` field of [List projects](/api-reference/projects/list), or from the project URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}`. For a template, the URL is `https://{your-subdomain}.neetoplanner.com/admin-panel/general/templates/{project_sid}`.
+  description: Unique identifier (`sid`) of the project. Get it from the `sid` field of [List projects](/api/projects/list), or from the project URL, `https://{your-subdomain}.neetoplanner.com/projects/{project_sid}`. For a template, the URL is `https://{your-subdomain}.neetoplanner.com/admin-panel/general/templates/{project_sid}`.
   required: true
   schema:
     type: string
