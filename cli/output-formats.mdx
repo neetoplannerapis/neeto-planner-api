@@ -16,7 +16,9 @@ yourself.
 | TOON | `--toon` | Feeding results to an AI assistant (fewer tokens than JSON). |
 
 If more than one is set, the precedence is `--toon`, then `--quiet`, then
-`--json`, then pretty.
+`--json`, then pretty. The exception is commands that print one identifier or
+a message (`sections create`, `tasks create`, `login`, `logout`, and `whoami`),
+where `--quiet` wins over `--toon`.
 
 ## Global flags
 
@@ -40,7 +42,7 @@ tables, single records as key-value blocks, and list commands print a
 pagination summary and breadcrumbs to related commands underneath.
 
 ```bash
-neetoplanner tasks list --project k4w9x2p
+neetoplanner tasks list --project k4w9x2p --pending
 ```
 
 ```text
@@ -58,8 +60,8 @@ Page 1 of 1 (2 total records)
 
 <Note>
   Tables show at most seven columns and trim them to your terminal width. The
-  CLI puts `name` and `completed` first, fills the remaining columns
-  alphabetically, and keeps URL fields as the last columns. Fields that hold
+  CLI puts `sid` and `id` first, then `name` and `completed`, fills the
+  remaining columns alphabetically, and keeps URL fields as the last columns. Fields that hold
   nested data, such as a task's `section` and `assigned_to`,
   are left out of the table. Use `--verbose` to see them, and use `--json` for
   anything you intend to parse.
@@ -72,7 +74,7 @@ a table, with nested objects indented underneath. Except on the four commands
 described below, it changes pretty output only.
 
 ```bash
-neetoplanner tasks list --project k4w9x2p --verbose
+neetoplanner tasks list --project k4w9x2p --pending --verbose
 ```
 
 ```text
@@ -161,7 +163,7 @@ neetoplanner sections list --project k4w9x2p --json
       "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/pzhcex4",
       "archived_at": null,
       "trashed_at": null,
-      "completed_tasks": 2
+      "completed_tasks": 1
     }
   ],
   "breadcrumbs": [
@@ -222,14 +224,15 @@ neetoplanner tasks create "Check the launch copy" --project k4w9x2p --section "$
 
 <Warning>
   `tasks update` takes the task's `handle`, not the `id` that `tasks create --quiet`
-  prints. To capture the handle of a new task, use `--json` and read
+  prints. Never pass the `id`: one that starts with digits is read as the task
+  number made of those digits, so the update can change a different task. To capture the handle of a new task, use `--json` and read
   `.data.handle`, as shown in [JSON](#json).
 </Warning>
 
 ## TOON
 
 `--toon` encodes the same data as [TOON](https://github.com/alpkeskin/gotoon)
-(Token-Optimized Output Notation), with the repeated keys factored out. It is
+(Token-Oriented Object Notation), with the repeated keys factored out. It is
 meant for handing results to an AI assistant, where it costs fewer tokens than
 the equivalent JSON.
 
@@ -239,8 +242,8 @@ neetoplanner projects list --toon
 
 ```text
 data[2]{is_archived,is_template,is_trashed,members_count,name,sections_count,sid}:
-  false,false,false,4,Website redesign,2,k4w9x2p
   false,false,false,3,Mobile app,4,q7w4n8d
+  false,false,false,4,Website redesign,2,k4w9x2p
 pagination:
   current_page_number: 1
   page_size: 30

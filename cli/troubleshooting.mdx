@@ -133,7 +133,8 @@ add a line that names the command's help, for example
   <Accordion title="API error (404): Task does not exist.">
     **Problem**: no task in the project has that handle. `tasks update` takes
     the task's `handle`, the number at the end of the task's URL, not its `id`.
-    `tasks create --quiet` prints the `id`. See
+    `tasks create --quiet` prints the `id`. An `id` gives this error or, if it
+    starts with digits, acts on the task with that number. See
     [Quiet](/cli/output-formats#quiet). <br />
     **Solution**: pass the handle, and check that the task is in the project
     that `--project` or your default points at.
