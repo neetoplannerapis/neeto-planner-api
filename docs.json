@@ -94,11 +94,12 @@
         "icon": "rectangle-terminal",
         "groups": [
           {
-            "group": "Getting Started",
+            "group": "Getting started",
             "icon": "rocket",
             "pages": [
               "cli/introduction",
               "cli/installation",
+              "cli/workspace-subdomain",
               "cli/authentication",
               "cli/output-formats",
               "cli/ai-assistants",
