@@ -46,8 +46,8 @@ description: "Learn about the HTTP status codes returned by the NeetoPlanner API
 
 <ResponseField name="404 Not Found">
   The resource or URL does not exist. The message names what was not found:
-  - A project `sid`, section `sid`, or task `handle` that does not exist in the
-    workspace, for example `"Project does not exist."`.
+  - A project ID (`sid`), section ID (`sid`), or task number (`handle`) that does
+    not exist in the workspace, for example `"Project does not exist."`.
   - When you create a section or a task, a project that is archived or in the
     trash: `"Project does not exist."`.
   - A `user_email` that does not belong to an active team member:

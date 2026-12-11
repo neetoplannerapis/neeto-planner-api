@@ -5,7 +5,7 @@ description: "Understand how to retrieve section IDs for use in your API calls."
 
 ## What is a section ID?
 
-A section ID is a unique identifier assigned to each section in a project, for example `nyc4qau`. The API calls it `sid`. You need it to [get section details](/api/sections/get), and you pass it as `section_sid` when you [create a task](/api/tasks/create). Section requests also need the [project ID](/api/getting-project-id).
+A section ID is a unique identifier assigned to each section in a project, for example `nyc4qau`. The API calls it `sid`, and the CLI calls it the section SID and takes it as `--section`. You need it to [get section details](/api/sections/get), and you pass it as `section_sid` when you [create a task](/api/tasks/create). Section requests also need the [project ID](/api/getting-project-id).
 
 There are two main ways to get a section ID:
 1. **Using the API** - Programmatically retrieve all sections of a project and their IDs.
@@ -86,7 +86,7 @@ The [List sections](/api/sections/list) API endpoint returns the sections of a p
   </Step>
 </Steps>
 
-With the CLI: `neetoplanner sections list --project <project-id>`.
+With the CLI: `neetoplanner sections list --project 82q78x3`.
 
 ## Method 2: From the URL
 
