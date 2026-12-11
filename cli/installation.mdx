@@ -80,7 +80,7 @@ You should see the list of available commands. To check the installed version:
 neetoplanner version
 ```
 
-It prints the version, the commit it was built from and the build date.
+It prints the version, the commit it was built from, and the build date.
 
 ## Upgrade
 
@@ -97,7 +97,9 @@ runs it:
 | Windows | The PowerShell install script |
 | Anything else on macOS or Linux | The shell install script |
 
-You can also run the install command for your platform again.
+If that command fails, `update` exits with a non-zero status. You can also run
+the install command for your platform again. See
+[`neetoplanner update`](/cli-reference/utility#update).
 
 <Note>
   The shell install script installs to `/usr/local/bin` unless
@@ -111,11 +113,11 @@ Before it runs a command, the CLI compares its version with the latest release.
 It looks up the latest release at most once every 24 hours and remembers the
 answer. If your copy is older, the command stops:
 
-```
+```text
 neetoplanner 0.4.5 is outdated (latest: 0.4.6). Run 'neetoplanner update' to continue.
 ```
 
-`update`, `version`, `doctor`, `completion` and `help` always run. If the check
+`update`, `version`, `doctor`, `completion`, and `help` always run. If the check
 cannot reach the download server within two seconds, the command runs anyway.
 To skip the check, for example in a pinned CI image, set
 `NEETO_SKIP_VERSION_CHECK=1`.
@@ -130,8 +132,8 @@ assistant instructions match the new version. See
 neetoplanner completion zsh
 ```
 
-Replace `zsh` with `bash`, `fish` or `powershell`. The command writes the
-completion script and, for zsh, bash and PowerShell, adds a loader to the
+Replace `zsh` with `bash`, `fish`, or `powershell`. The command writes the
+completion script and, for zsh, bash, and PowerShell, adds a loader to the
 shell's startup file, so there is nothing to source by hand. Start a new shell
 to use it, and run the command again after an upgrade. See [Shell completion](/cli-reference/utility#shell-completion).
 

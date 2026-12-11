@@ -1,33 +1,37 @@
 ---
 title: "NeetoPlanner CLI"
-description: "Work with projects, sections and tasks from the terminal."
+description: "Manage projects, sections, and tasks from your terminal."
 ---
 
-The NeetoPlanner CLI is a single binary, `neetoplanner`, that calls the same
-[external API](/api/introduction) as the REST endpoints. It signs
-you in through the browser, stores a session per workspace, and prints results
-as tables, JSON or TOON. It runs on macOS, Linux and Windows, and its source is
-on [GitHub](https://github.com/neetozone/neeto-planner-cli).
+The **NeetoPlanner CLI** (`neetoplanner`) lets you manage NeetoPlanner from your
+terminal. It covers the projects, sections, and tasks endpoints of the
+[REST API](/api/introduction): list projects; list, show, and create sections;
+and list, create, update, and complete tasks. It runs on macOS, Linux, and
+Windows, and its source is on
+[GitHub](https://github.com/neetozone/neeto-planner-cli).
+
+It is designed for people comfortable with a terminal or HTTP. You do not need
+to be a developer: run `neetoplanner setup` to connect an AI assistant such as
+Claude or Cursor, then describe the task in plain language.
+
+## Why use the CLI?
 
 <CardGroup cols={2}>
-  <Card title="No API key to manage" icon="key">
-    `neetoplanner login` opens a browser and stores a session per workspace.
-    There is no key to generate, paste or rotate.
+  <Card title="Script your project work" icon="terminal">
+    Create tasks, add sections, and complete tasks from shell scripts, cron
+    jobs, and CI.
   </Card>
-  <Card title="Scoped to you" icon="user-shield">
-    Requests run as you. The CLI sees the projects you are a member of, and your
-    role in each project decides what you can change. Template projects are the
-    exception: workspace members who can manage templates also see every
-    template.
+  <Card title="Audit from the terminal" icon="magnifying-glass">
+    Pull a project's pending or completed tasks, pipe them to `jq`, and create
+    one-off reports without leaving your shell.
   </Card>
-  <Card title="Built for scripting" icon="terminal">
-    `--json`, `--quiet` and `--toon` give machine-readable output, and commands
-    exit non-zero on failure. `doctor` is the exception: it reports failed
-    checks and exits with status `0`.
+  <Card title="Change things in bulk" icon="layer-group">
+    Page through every task in a project in one loop, update them unattended,
+    and switch workspaces with a single flag.
   </Card>
-  <Card title="Ready for AI assistants" icon="robot">
-    `neetoplanner setup` installs NeetoPlanner instructions into Claude Code,
-    Cursor, Windsurf, GitHub Copilot, Gemini CLI and Codex.
+  <Card title="Built for AI agents" icon="robot">
+    Use token-efficient `--toon` output and one-command setup for Claude,
+    Cursor, Copilot, and more.
   </Card>
 </CardGroup>
 
@@ -38,7 +42,7 @@ on [GitHub](https://github.com/neetozone/neeto-planner-cli).
 | [Projects](/cli-reference/projects) | `projects list` |
 | [Sections](/cli-reference/sections) | `sections list`, `sections show`, `sections create` |
 | [Tasks](/cli-reference/tasks) | `tasks list`, `tasks create`, `tasks update` |
-| [Config](/cli-reference/config) | `config set`, `config get` and `config unset` for the default project |
+| [Config](/cli-reference/config) | `config set`, `config get`, and `config unset` for the default project |
 
 Section and task commands work in one project at a time. Pass the project's SID
 with `--project`, or save a default once:
@@ -56,12 +60,13 @@ To complete a task, run `tasks update <handle> --completed`.
 
 ## CLI vs MCP: which should I use?
 
-NeetoPlanner's [MCP server](https://www.neeto.com/neetoplanner/mcp) works with the same projects,
-sections and tasks, and it covers more of them. Over MCP an assistant can also
-read a task's description and subtasks, read and write comments, list a
-project's members, and move a task to another section. The CLI covers the
-commands in the table above. Within that overlap, choose on how the work reaches
-NeetoPlanner.
+NeetoPlanner's [MCP server](https://www.neeto.com/neetoplanner/mcp) reaches
+everything the CLI does - projects, sections, and tasks - and more. Only MCP
+finds projects and tasks by name, reads a task's description and subtasks,
+changes them after the task is created, moves a task to another section, reads
+and adds comments, edits your own comments, and lists a project's members.
+Otherwise neither one can do more than the other, so choose on how the work
+reaches NeetoPlanner.
 
 ### Reach for the CLI when
 
@@ -81,18 +86,20 @@ NeetoPlanner.
   hands the task handles straight to the next command, and
   `neetoplanner sections create "Review" --quiet` prints only the new section's
   SID. `--json` keeps the envelope, which is what you want when the records are
-  headed for `jq`, a spreadsheet or your own script. An assistant answers in
+  headed for `jq`, a spreadsheet, or your own script. An assistant replies in
   prose you would have to copy out by hand.
 - **You are working through every task in a project.** Over MCP every page is a
   separate tool call, and a long task list crowds out the assistant's context.
-  The CLI returns `total_pages` and `total_records` next to the records, so a
-  shell loop walks every page unattended and writes each one to a file or into
-  `jq`.
-- **The run has to be repeatable and reviewable.** The command is the artifact:
-  put it in a runbook or a pull request and it makes the identical call next
-  time, against the same project with the same flags. Pass `--idempotency-key`
-  to `tasks create` and a retried job returns the task the first run created
-  instead of adding a second one.
+  With `--json`, the CLI returns `total_pages` and `total_records` next to the
+  records, so a shell loop walks every page unattended and writes each one to a
+  file or into `jq`.
+- **You need the same run every time.** A `neetoplanner` command is plain text
+  you can save. Drop it into a runbook or a pull request and anyone can read
+  exactly what it will do before it runs, then run it later and get the
+  identical call. An assistant works from a prompt rather than a fixed command,
+  so the same request can come out as a different set of calls on a different
+  day. Pass `--idempotency-key` to `tasks create` and a retried job returns the
+  task the first run created instead of adding a second one.
 
 ### Reach for MCP instead when
 
@@ -100,41 +107,31 @@ NeetoPlanner.
   bug report and the assistant turns them into tasks, with nothing retyped. The
   CLI cannot see any of it.
 - **You have not decided the steps yet.** "Move everything that is done out of
-  the review column" means reading the tasks, judging each one and choosing
+  the review column" means reading the tasks, judging each one, and choosing
   where it goes. A command can only carry out a decision you have already made.
 - **You are asking a question.** "What is still pending in Website redesign?"
   needs someone to read the tasks and explain them.
 - **The person doing it does not use a terminal.** NeetoPlanner hosts the
-  server, so there is nothing to install on the machine and nothing to keep
-  updated.
+  server, so there is nothing to install or keep updated.
 
 <Tip>
   You can have both. Run [`neetoplanner setup claude`](/cli/ai-assistants) and
   your AI assistant drives the CLI itself, so a plain-language request still
-  ends in an exact command you can read, repeat and paste into a script.
+  ends in an exact command you can read, repeat, and paste into a script.
 </Tip>
 
-## Prerequisites
+## What you need
 
-- A NeetoPlanner workspace and your [workspace subdomain](/cli/workspace-subdomain).
-- An account in that workspace. The CLI acts as you, so it lists the projects
-  you are a member of (plus templates, if you can manage them), and a command
-  fails if your role in the project does not allow the change.
-- macOS, Linux or Windows, on `amd64` or `arm64`. See [Installation](/cli/installation).
+1. Access to one or more NeetoPlanner workspaces.
+2. Membership in the projects you want to work with. The CLI acts as you, so it
+   lists only the projects you are a member of (plus every template, if you can
+   manage templates), and a command fails if your role in the project does not
+   allow the change.
+3. The `neetoplanner` binary for macOS, Linux, or Windows, on `amd64` or
+   `arm64`. See [Installation](/cli/installation).
 
-## Where to go next
-
-<CardGroup cols={2}>
-  <Card title="Installation" icon="download" href="/cli/installation">
-    Install the binary with Homebrew or an install script.
-  </Card>
-  <Card title="Authentication" icon="right-to-bracket" href="/cli/authentication">
-    Sign in, work with several workspaces, and see where credentials are stored.
-  </Card>
-  <Card title="Commands overview" icon="list" href="/cli-reference/overview">
-    Every command grouped by resource, with global flags.
-  </Card>
-  <Card title="Output formats" icon="code" href="/cli/output-formats">
-    Pretty tables, the JSON envelope, quiet mode and TOON.
-  </Card>
-</CardGroup>
+<Note>
+  Unlike the API, which authenticates with an `X-Api-Key` header, the CLI signs
+  you in through your browser and stores credentials locally. See
+  [Authentication](/cli/authentication).
+</Note>

@@ -1,17 +1,27 @@
 ---
 title: "Troubleshooting"
-description: "Fixes for the errors the neetoplanner CLI reports."
+description: "Diagnose authentication and connectivity issues with neetoplanner doctor."
 ---
 
-Start with `neetoplanner doctor`. It checks that a credential is saved for the
-workspace, reaches the workspace URL and prints the installed version. Each
-check runs on its own, so one failure does not hide the next.
+## Run the doctor
+
+When something goes wrong, start with `neetoplanner doctor`. It checks that a
+credential is saved for the workspace, reaches the workspace URL, and prints the
+installed version. If no workspace is signed in, or several are and you leave
+off `--subdomain`, the authentication check fails and the connection check is
+skipped.
+
+```bash
+neetoplanner doctor
+```
+
+When multiple workspaces are signed in, name the one to check:
 
 ```bash
 neetoplanner doctor --subdomain acme
 ```
 
-```
+```text
 ✓ Authentication: authenticated as oliver@example.com on acme.neetoplanner.com
 ✓ API connection: https://acme.neetoplanner.com (responding in 214ms)
 ✓ CLI version: 0.4.6
@@ -19,211 +29,156 @@ neetoplanner doctor --subdomain acme
 
 `doctor` does not send your session to the server, so it cannot tell whether
 the session has expired. If `doctor` passes but commands fail with
-`API error (401)`, see [Session expired](#session-expired).
+`API error (401)`, see the `API error (401)` entry under
+[Common errors](#common-errors).
 
 `doctor` exits with status `0` even when a check fails. In a script, run
 `neetoplanner doctor --json` and read the `ok` field of each check.
 
-When any other command fails, it prints the error to standard error and exits
-with status `1`. Usage errors, such as a missing argument, add a line that
-names the command's help, for example
+## Common errors
+
+When a command other than `doctor` fails, it prints the error to standard error
+and exits with status `1`. Usage errors, such as an unknown flag or a missing argument,
+add a line that names the command's help, for example
 `Run 'neetoplanner tasks create --help' for usage.`
 
-## Installing and updating
-
-### Command not found
-
-`neetoplanner` is not on your `PATH`.
-
-- On Windows, the installers add their folder to your user `PATH`. Open a new
-  terminal to pick it up.
-- On macOS and Linux, `install.sh` does not change your `PATH`. If its folder is
-  not on your `PATH`, it prints a note when it finishes:
-
-  ```
-  Note: /usr/local/bin is not on your PATH. Add it to use 'neetoplanner' directly.
-  ```
-
-  Add that folder to your `PATH` in your shell's startup file.
-
-See [Installation](/cli/installation).
-
-### The CLI is outdated
-
-```
-neetoplanner 0.4.5 is outdated (latest: 0.4.6). Run 'neetoplanner update' to continue.
-```
-
-A newer version has been released, and commands do not run until you upgrade.
-Run `neetoplanner update`. In Claude Code, the NeetoPlanner plugin's start-up
-check reports that the CLI is not signed in until you upgrade, because the
-check runs `neetoplanner whoami`. See
-[Upgrade](/cli/installation#upgrade).
-
-## Signing in
-
-### Not authenticated
-
-```
-Not authenticated. Run 'neetoplanner login' to authenticate.
-```
-
-No workspace is signed in. Run `neetoplanner login --subdomain acme`.
-
-### Multiple subdomains authenticated
-
-```
-Multiple subdomains authenticated (acme, beta); specify --subdomain.
-```
-
-More than one workspace is signed in, so the CLI does not guess. Pass
-`--subdomain <name>` on the command. `logout` gives a similar error,
-`Multiple subdomains authenticated (acme, beta); specify --subdomain or --all.`,
-and `--all` signs you out of every workspace.
-
-### Not authenticated for a subdomain
-
-```
-Not authenticated for "acme". Authenticated subdomains: beta, gamma.
-```
-
-The name passed to `--subdomain` is not one you are signed in to. Check the
-spelling against the list in the error, or sign in to it.
-
-### Not a valid subdomain
-
-```
-"acme.neetoplanner.com" is not a valid subdomain. Enter only the workspace name: if your NeetoPlanner URL is acme.neetoplanner.com then enter 'acme'.
-```
-
-`login` takes only the subdomain, in lowercase, not the full URL. See
-[Workspace subdomain](/cli/workspace-subdomain).
-
-### Subdomain not found
-
-```
-Subdomain not found. Please check that you entered the correct subdomain.
-For example, if your NeetoPlanner URL is acme.neetoplanner.com then enter 'acme'.
-```
-
-`login` could not find a workspace at that address. Check the subdomain in your
-workspace URL.
-
-### Sign-in never completes
-
-```
-NeetoPlanner CLI authentication timed out after 5 minutes. Please try again.
-```
-
-```
-Authentication session expired. Please try again.
-```
-
-The first means the CLI stopped waiting. The second means the login link
-expired, or the request was cancelled in the browser. The login link is valid
-for five minutes, and each link works once. Run `neetoplanner login` again and
-select **Authorize NeetoPlanner CLI** in the browser. If the browser does not
-open, visit the URL that `login` prints.
-
-### Session expired
-
-```
-API error (401): Could not authenticate, invalid API Key
-
-Suggestion: Authentication session expired. Run 'neetoplanner login' to re-authenticate.
-```
-
-The saved session is no longer accepted. Sessions last 30 days, and a session
-also stops working if your account is deactivated. Run
-`neetoplanner login --subdomain acme` to start a new session. The message
-mentions an API key because the CLI and the REST API share the same server
-check, but the CLI never uses an API key.
-
-## Running commands
-
-### No project specified
-
-```
-No project specified. Pass --project, set NEETOPLANNER_PROJECT, or run:
-  neetoplanner config set default-project <sid>
-```
-
-Section and task commands need a project. Pass `--project <sid>`, set
-`NEETOPLANNER_PROJECT`, or save a default for the workspace. Run
-`neetoplanner projects list` to find the project's SID. See
-[config](/cli-reference/config).
-
-### A task needs a section
-
-```
-API error (422): param is missing or the value is empty or invalid: section_sid
-
-Suggestion: Check required fields with 'neetoplanner <command> --help'.
-```
-
-`tasks create` needs `--section <sid>`. Run `neetoplanner sections list` to find
-the SID.
-
-### Task does not exist
-
-```
-API error (404): Task does not exist.
-
-Suggestion: Resource not found. Check the ID and try again.
-```
-
-`tasks update` takes the task's `handle`, the number at the end of the task's
-URL, not its `id`. Check that the task is in the project that `--project` or
-your default points at. `tasks create --quiet` prints the `id`. See
-[Quiet](/cli/output-formats#quiet).
-
-### Missing argument
-
-```
-accepts 1 arg(s), received 0
-Run 'neetoplanner tasks create --help' for usage.
-```
-
-The command needs a positional argument, such as the task title for
-`tasks create` or the task handle for `tasks update`. Run the help command the
-error names.
-
-### Nothing to update
-
-```
-No fields to update. Pass --title, --assignee, --due, --tags, --completed, or --pending.
-```
-
-`tasks update` needs at least one change. To complete a task, run
-`neetoplanner tasks update <handle> --completed`.
-
-### Flags that cannot be combined
-
-```
-if any flags in the group [pending completed] are set none of the others can be; [completed pending] were all set
-```
-
-Some flags exclude each other, such as `--completed` and `--pending` on
-`tasks update`, or `--template`, `--archived`, `--trashed` and `--all` on
-`projects list`. Pass only one of them.
-
-### Cannot connect
-
-```
-Could not connect to NeetoPlanner. Check your internet connection: ...
-```
-
-The CLI could not reach the server. Check your network and run
-`neetoplanner doctor`. If `NEETOPLANNER_BASE_URL` is set, confirm it points at
-a reachable server. See
-[Pointing the CLI at another server](/cli/authentication#pointing-the-cli-at-another-server).
+<AccordionGroup>
+  <Accordion title="Command not found">
+    **Problem**: `neetoplanner` is not on your `PATH`. On Windows, the
+    installers add their folder to your user `PATH`, but a terminal that was
+    already open does not see the change. On macOS and Linux, `install.sh` does
+    not change your `PATH`. If its folder is not on your `PATH`, it prints
+    `Note: /usr/local/bin is not on your PATH. Add it to use 'neetoplanner' directly.`
+    when it finishes. <br />
+    **Solution**: on Windows, open a new terminal. On macOS and Linux, add the
+    folder the note names to your `PATH` in your shell's startup file. See
+    [Installation](/cli/installation).
+  </Accordion>
+  <Accordion title="neetoplanner 0.4.5 is outdated (latest: 0.4.6). Run 'neetoplanner update' to continue.">
+    **Problem**: a newer version has been released, and commands do not run
+    until you upgrade. In Claude Code, the NeetoPlanner plugin's start-up check
+    reports that the CLI is not signed in until you upgrade, because the check
+    runs `neetoplanner whoami`. <br />
+    **Solution**: run `neetoplanner update`. See
+    [Upgrade](/cli/installation#upgrade).
+  </Accordion>
+  <Accordion title="Not authenticated. Run 'neetoplanner login' to authenticate.">
+    **Problem**: no workspace is signed in. <br />
+    **Solution**: run [`neetoplanner login --subdomain <name>`](/cli/authentication).
+  </Accordion>
+  <Accordion title="Multiple subdomains authenticated (acme, beta); specify --subdomain.">
+    **Problem**: more than one workspace is signed in, so the target is
+    ambiguous. <br />
+    **Solution**: add `--subdomain <name>` to the command. For `logout`, `--all`
+    signs out of every workspace.
+  </Accordion>
+  <Accordion title='Not authenticated for "foo". Authenticated subdomains: acme, beta.'>
+    **Problem**: the `--subdomain` value does not match any signed-in
+    workspace. <br />
+    **Solution**: use one of the listed subdomains, or
+    [sign in](/cli/authentication) to the new one.
+  </Accordion>
+  <Accordion title='"acme.neetoplanner.com" is not a valid subdomain.'>
+    **Problem**: `login` takes only the subdomain, not the full URL. The rest of
+    the message reads
+    `Enter only the workspace name: if your NeetoPlanner URL is acme.neetoplanner.com then enter 'acme'.` <br />
+    **Solution**: enter the first part of your workspace URL, in lowercase. See
+    [Workspace subdomain](/cli/workspace-subdomain).
+  </Accordion>
+  <Accordion title="Subdomain not found. Please check that you entered the correct subdomain.">
+    **Problem**: `neetoplanner login` could not find a workspace at
+    `<subdomain>.neetoplanner.com`. <br />
+    **Solution**: use the first part of your workspace URL. For
+    `https://spinkart.neetoplanner.com`, enter `spinkart`.
+  </Accordion>
+  <Accordion title="Authentication session expired. Please try again.">
+    **Problem**: the browser sign-in was not approved before the login link
+    expired, or the request was cancelled in the browser. The login link is
+    valid for five minutes, and each link works once.
+    `NeetoPlanner CLI authentication timed out after 5 minutes. Please try again.`
+    means the CLI stopped waiting. <br />
+    **Solution**: run `neetoplanner login` again and select **Authorize
+    NeetoPlanner CLI** in the browser. If the browser does not open, visit the
+    URL the CLI prints.
+  </Accordion>
+  <Accordion title="API error (401): Could not authenticate, invalid API Key">
+    **Problem**: the saved session is no longer accepted. Sessions last 30 days,
+    and a session also stops working if your account is deactivated. The
+    `Suggestion:` line reads
+    `Authentication session expired. Run 'neetoplanner login' to re-authenticate.`
+    The message mentions an API key because the CLI and the REST API share the
+    same server check, but the CLI never uses an API key. <br />
+    **Solution**: run `neetoplanner login --subdomain acme` to start a new
+    session. See [How long a session lasts](/cli/authentication#how-long-a-session-lasts).
+  </Accordion>
+  <Accordion title="Could not connect to NeetoPlanner. Check your internet connection">
+    **Problem**: the CLI could not reach the API. <br />
+    **Solution**: check your network and run `neetoplanner doctor`. If
+    [`NEETOPLANNER_BASE_URL`](/cli/authentication#pointing-the-cli-at-another-server)
+    is set, confirm it points at a reachable server.
+  </Accordion>
+  <Accordion title="No project specified. Pass --project, set NEETOPLANNER_PROJECT, or run:">
+    **Problem**: section and task commands need a project, and none was given.
+    The message ends with `neetoplanner config set default-project <sid>`. <br />
+    **Solution**: pass `--project <sid>`, set `NEETOPLANNER_PROJECT`, or save a
+    default for the workspace. Run `neetoplanner projects list` to find the
+    project's SID. See [config](/cli-reference/config).
+  </Accordion>
+  <Accordion title="API error (422): param is missing or the value is empty or invalid: section_sid">
+    **Problem**: `tasks create` ran without `--section`. A task needs a
+    section. <br />
+    **Solution**: pass `--section <sid>`. Run `neetoplanner sections list` to
+    find the SID.
+  </Accordion>
+  <Accordion title="API error (404): Task does not exist.">
+    **Problem**: no task in the project has that handle. `tasks update` takes
+    the task's `handle`, the number at the end of the task's URL, not its `id`.
+    `tasks create --quiet` prints the `id`. See
+    [Quiet](/cli/output-formats#quiet). <br />
+    **Solution**: pass the handle, and check that the task is in the project
+    that `--project` or your default points at.
+  </Accordion>
+  <Accordion title="accepts 1 arg(s), received 0">
+    **Problem**: the command needs a positional argument, such as the task title
+    for `tasks create` or the task handle for `tasks update`. <br />
+    **Solution**: run the help command the error names, such as
+    `neetoplanner tasks create --help`.
+  </Accordion>
+  <Accordion title="No fields to update. Pass --title, --assignee, --due, --tags, --completed, or --pending.">
+    **Problem**: `tasks update` ran without a change. <br />
+    **Solution**: pass at least one of the flags the message lists. To complete
+    a task, run `neetoplanner tasks update <handle> --completed`.
+  </Accordion>
+  <Accordion title="if any flags in the group [pending completed] are set none of the others can be">
+    **Problem**: some flags exclude each other, such as `--completed` and
+    `--pending` on `tasks update`, or `--template`, `--archived`, `--trashed`,
+    and `--all` on `projects list`. <br />
+    **Solution**: pass only one of them.
+  </Accordion>
+  <Accordion title="API error (422): <message>">
+    **Problem**: the server rejected the request. The CLI prints
+    `API error (<status>): <message>`, one line per additional error, and a
+    `Suggestion:` line for common statuses: 401 (sign in again), 403 (no
+    permission), 404 (check the ID), 422 (check required fields with `--help`),
+    and 429 (rate limited, wait and retry). <br />
+    **Solution**: follow the suggestion. For 401, run `neetoplanner login` to
+    refresh the session. See [API errors](#api-errors) for the messages the
+    task commands return.
+  </Accordion>
+  <Accordion title="Claude Code not found (~/.claude/ does not exist).">
+    **Problem**: `neetoplanner setup claude` requires Claude Code to have been
+    run at least once. <br />
+    **Solution**: install and open Claude Code, then run the command again. See
+    [AI assistants](/cli/ai-assistants).
+  </Accordion>
+</AccordionGroup>
 
 ## API errors
 
-Failures from the server are printed with the status code, the server's message
-and, for common statuses, a suggestion:
+Failures from the server are printed with the status code, the server's
+message, and, for common statuses, a suggestion:
 
-```
+```text
 API error (403): Access denied. You are not authorized to perform this action.
 
 Suggestion: You do not have permission to perform this action.
@@ -231,30 +186,22 @@ Suggestion: You do not have permission to perform this action.
 
 | Status | What it usually means |
 | --- | --- |
-| 401 | The saved session expired. Run `neetoplanner login` again. See [Session expired](#session-expired). |
+| 401 | The saved session expired. Run `neetoplanner login` again. See `API error (401)` under [Common errors](#common-errors). |
 | 403 | You are not a member of the project, or your role in the project does not allow the change. The CLI acts as you, so it cannot do more than you can in the app. |
-| 404 | The project SID, section SID or task handle does not exist in this workspace. Check it, and check `--subdomain`. `sections create` and `tasks create` also return 404 when the project is archived or trashed, and `tasks create` does when the section is. |
+| 404 | The project SID, section SID, or task handle does not exist in this workspace. Check it, and check `--subdomain`. `sections create` and `tasks create` also return 404 when the project is archived or trashed, and `tasks create` does when the section is. |
 | 422 | A value is missing or invalid. The message names the problem. |
 
-Common `422` messages from `tasks create` and `tasks update`:
+Common messages from `tasks create` and `tasks update`:
 
-| Message | Fix |
-| --- | --- |
-| `due_date must be a valid date in YYYY-MM-DD format.` | Pass `--due` as a date such as `2026-12-18`. |
-| `Assignee must be an active member of this project.` | Pass `--assignee` the email of an active project member. |
-| `Unknown project tags: <names>.` | Pass `--tags` names of tags that already exist in the project. |
-
-## Setting up assistants
-
-### Claude Code not found
-
-```
-Claude Code not found (~/.claude/ does not exist).
-```
-
-`neetoplanner setup claude` needs Claude Code to be installed and opened at
-least once. Install Claude Code, open it, then run the command again. See
-[AI assistants](/cli/ai-assistants).
+| Status | Message | Fix |
+| --- | --- | --- |
+| 404 | `Section does not exist.` | Pass `--section` the SID of an active section in the project. |
+| 422 | `due_date must be a valid date in YYYY-MM-DD format.` | Pass `--due` as a date such as `2026-12-18`. |
+| 422 | `Assignee must be an active member of this project.` | Pass `--assignee` the email of an active project member. |
+| 422 | `Unknown project tags: <names>.` | Pass `--tags` names of tags that already exist in the project. |
+| 422 | `tags must be an array of non-empty tag names.` | Remove the empty name, such as the trailing comma in `--tags launch,`. |
+| 422 | `This project has no standard assignee field.` | The project has no **Assigned to** field, so leave out `--assignee`. |
+| 422 | `This project has no standard due-date field.` | The project has no **Due date** field, so leave out `--due`. |
 
 ## Table columns are not what you expected
 
@@ -263,9 +210,15 @@ out nested fields such as a task's section and assignees. Use `--verbose` to see
 every field, or `--json` for the full record. See
 [Output formats](/cli/output-formats).
 
-## Still stuck
+## Check the version
 
-Run the command again with `--json` and include the output, plus
-`neetoplanner version` and `neetoplanner doctor`, when you report the problem.
-You can also open an issue on
+```bash
+neetoplanner version
+```
+
+Prints the CLI version, commit hash, and build date - useful when reporting an
+issue. To upgrade, run [`neetoplanner update`](/cli-reference/utility#update).
+
+When you report a problem, include the command's `--json` output and the output
+of `neetoplanner doctor`. You can open an issue on
 [GitHub](https://github.com/neetozone/neeto-planner-cli/issues).

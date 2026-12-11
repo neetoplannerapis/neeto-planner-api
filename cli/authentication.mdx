@@ -1,6 +1,6 @@
 ---
 title: "Authentication"
-description: "Sign in to a workspace, work with several at once, and see where credentials live."
+description: "Sign in through the browser and manage credentials for one or more workspaces."
 ---
 
 The CLI signs you in through the browser. There is no API key to generate or
@@ -13,12 +13,15 @@ tied to your own account, so every command runs with your permissions.
 neetoplanner login --subdomain acme
 ```
 
-The subdomain is the part of your workspace URL before `neetoplanner.com`, so
-`acme` for `acme.neetoplanner.com`. See
-[Workspace subdomain](/cli/workspace-subdomain). Leave
-`--subdomain` off and the CLI asks for it:
+<Tip>
+  Your subdomain is the first part of your workspace URL - for
+  `https://spinkart.neetoplanner.com`, the subdomain is `spinkart`. See
+  [Workspace subdomain](/cli/workspace-subdomain).
+</Tip>
 
-```
+If you omit `--subdomain`, the CLI asks for it:
+
+```text
 Enter your NeetoPlanner subdomain (e.g., 'acme' for acme.neetoplanner.com):
 ```
 
@@ -26,7 +29,7 @@ The CLI opens your browser and prints the URL in case the browser does not
 open. Sign in to NeetoPlanner if asked, then select **Authorize NeetoPlanner
 CLI**. Only approve a request you started from your own terminal.
 
-```
+```text
 Opening browser for authentication...
 If the browser doesn't open, visit: https://acme.neetoplanner.com/api/cli/v1/login?token=...
 Waiting for authentication..... done!
@@ -42,7 +45,7 @@ Confirm it worked:
 neetoplanner doctor
 ```
 
-```
+```text
 ✓ Authentication: authenticated as oliver@example.com on acme.neetoplanner.com
 ✓ API connection: https://acme.neetoplanner.com (responding in 214ms)
 ✓ CLI version: 0.4.6
@@ -56,7 +59,7 @@ start a new session. It replaces the saved one.
 
 A session also stops working if your account in the workspace is deactivated.
 
-## Several workspaces at once
+## Working with multiple workspaces
 
 `login` adds an entry rather than replacing one, so you can be signed in to as
 many workspaces as you like. Which one a command targets depends on how many are
@@ -84,7 +87,7 @@ neetoplanner whoami
 
 With one workspace signed in, it names it as the default:
 
-```
+```text
 Authenticated as oliver@example.com on acme.neetoplanner.com (default).
 ```
 
@@ -109,13 +112,14 @@ the session expires.
 
 Credentials for every signed-in workspace live together in a single file:
 
-```
+```text
 ~/.config/neetoplanner/auth.json
 ```
 
 On Windows, `~` is your user profile folder, `%USERPROFILE%`. Each entry holds
-the subdomain, your email and a session token. On macOS and Linux, the CLI
-creates the file so that only your user can read it.
+the subdomain, your email, and a session token. On macOS and Linux, the CLI
+creates the file so that only your user can read it. Removing this file signs
+you out of every workspace, the same as `neetoplanner logout --all`.
 
 <Warning>
   A session token acts as you. Treat the file like a password store, keep it out
@@ -129,7 +133,7 @@ The same folder holds the CLI's other state:
 | --- | --- |
 | `defaults.json` | The default project saved for each workspace. |
 | `version-check.json` | The latest released version, cached for 24 hours. |
-| `completions/` | Shell completion scripts for zsh, bash and PowerShell. |
+| `completions/` | Shell completion scripts for zsh, bash, and PowerShell. |
 | `claude-plugin/` | The Claude Code plugin written by `neetoplanner setup claude`. |
 
 ## Environment variables
@@ -153,7 +157,7 @@ neetoplanner login --subdomain acme
 ```
 
 The URL must use `https`. Plain `http` is accepted only for `localhost`,
-`127.0.0.1`, `::1`, `lvh.me` and their subdomains. Any other value is ignored,
+`127.0.0.1`, `::1`, `lvh.me`, and their subdomains. Any other value is ignored,
 with a message, and the CLI uses the default server.
 
 While the variable is set, the CLI prints a warning to standard error, because
@@ -167,3 +171,8 @@ point it at a server you trust.
 | [REST API](/api/authentication) | API key in the `X-Api-Key` header | The whole workspace |
 | CLI | Browser sign-in, stored per workspace | The signed-in user |
 | [MCP](https://www.neeto.com/neetoplanner/mcp) | OAuth, or an API key | The approving user, or the whole workspace |
+
+## Troubleshooting
+
+If sign-in or connection problems come up, run `neetoplanner doctor` first. See
+[Troubleshooting](/cli/troubleshooting) for common issues and fixes.

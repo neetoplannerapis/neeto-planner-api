@@ -1,13 +1,16 @@
 ---
 title: "AI assistants"
-description: "Teach a coding assistant to drive the neetoplanner CLI."
+description: "Set up NeetoPlanner for Claude, Cursor, Copilot, and other AI coding assistants."
 ---
 
-`neetoplanner setup` writes NeetoPlanner instructions into an assistant's
-configuration. The assistant then knows how sign-in works across workspaces,
-the global flags, the output envelope and pagination, how `--project` is
-resolved, and the errors to expect. It can run `neetoplanner` for you instead
-of guessing at flags.
+Use the CLI with an AI coding assistant to manage NeetoPlanner in plain
+language. `neetoplanner setup` writes NeetoPlanner instructions into an
+assistant's configuration. The assistant then knows how sign-in works across
+workspaces, the global flags, the output envelope and pagination, how
+`--project` is resolved, and the errors to expect. It can run `neetoplanner`
+for you instead of guessing at flags.
+
+## Set up your assistant
 
 Run the command in your terminal, not inside the assistant:
 
@@ -37,7 +40,7 @@ command writes the plugin and prints the two commands to run:
 neetoplanner setup claude
 ```
 
-```
+```text
 NeetoPlanner plugin extracted to /Users/oliver/.config/neetoplanner/claude-plugin
 
 To finish installation, open Claude Code and run these slash commands:
@@ -65,7 +68,7 @@ creates the file and `Updated <file>` when the file already existed.
 
 - `cursor` and `windsurf` write a standalone rules file and overwrite it on
   every run.
-- `copilot`, `gemini` and `codex` write into a file that is usually yours, so
+- `copilot`, `gemini`, and `codex` write into a file that is usually yours, so
   they manage a single section between `<!-- neetoplanner:start -->` and
   `<!-- neetoplanner:end -->` markers. A later run removes that section and adds
   the new one at the end of the file. The rest of the file stays as it was.
@@ -73,7 +76,7 @@ creates the file and `Updated <file>` when the file already existed.
 Do not delete one marker and keep the other. If the start marker has no end
 marker, the command stops with an error and changes nothing.
 
-## Before you hand over to the assistant
+## Tips for agent workflows
 
 - **Sign in yourself.** `neetoplanner login` opens a browser, so run it once in
   your terminal. The assistant then reuses the saved session.
@@ -82,6 +85,9 @@ marker, the command stops with an error and changes nothing.
   [config](/cli-reference/config).
 - **Name the workspace when you have several.** With more than one workspace
   signed in, every command needs `--subdomain <name>`.
+- **Check the CLI first.** Run [`neetoplanner doctor`](/cli/troubleshooting) to
+  confirm a session is saved and NeetoPlanner is reachable before the assistant
+  starts.
 
 The instructions tell the assistant to use `--toon` when it reads lists, and to
 run `neetoplanner commands` when it needs a flag the instructions do not cover.
@@ -92,5 +98,5 @@ That command prints the installed CLI's full command and flag catalog as JSON.
 The setup command teaches an assistant to run a CLI that is already signed in as
 you. If you would rather the assistant talk to NeetoPlanner directly, without a
 binary on the machine, connect it to the [MCP server](https://www.neeto.com/neetoplanner/mcp)
-instead. The MCP server also covers comments, project members and task details
+instead. The MCP server also covers comments, project members, and task details
 that the CLI does not. The two are independent, and an assistant can have both.
