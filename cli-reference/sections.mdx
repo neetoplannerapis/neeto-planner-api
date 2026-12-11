@@ -1,18 +1,16 @@
 ---
 title: "Sections"
-description: "List the sections of a project, show one with its tasks, and add new sections."
+description: "List, view, and create the sections of a project."
 ---
 
-import SectionsList from "/snippets/cli/sections/list.mdx";
-import SectionsShow from "/snippets/cli/sections/show.mdx";
-import SectionsCreate from "/snippets/cli/sections/create.mdx";
+import SectionsListFlags from '/snippets/cli/sections/list.mdx'
+import SectionsShowFlags from '/snippets/cli/sections/show.mdx'
+import SectionsCreateFlags from '/snippets/cli/sections/create.mdx'
 
 A section is a column on a project's board, and every task sits in one. For
-fields and response details, see the
-[Sections API reference](/api/sections/list).
-
-JSON samples on this page use `--json`, which is also the format you get when
-output is piped. See [Output formats](/cli/output-formats).
+fields and response details, see [List sections](/api/sections/list),
+[Get section](/api/sections/get), and [Create section](/api/sections/create) in
+the API reference.
 
 ## Choose the project
 
@@ -38,7 +36,8 @@ See [Config](/cli-reference/config) to save a default.
 
 ## List sections
 
-Lists the sections of a project, 30 to a page. `ls` is an alias for `list`.
+This command lists the sections of a project, 30 to a page. `ls` is an alias
+for `list`.
 
 ```bash
 neetoplanner sections list
@@ -46,12 +45,12 @@ neetoplanner sections list --project k4w9x2p
 neetoplanner sections list --project k4w9x2p --archived
 ```
 
-<SectionsList />
+<SectionsListFlags />
 
 Without a flag, the command lists active sections. `--archived` lists archived
 sections and `--trashed` lists trashed ones. You can pass only one of the two.
 
-```json
+```json Sample output (--json)
 {
   "data": [
     {
@@ -94,28 +93,28 @@ row, then prints the workspace and project the list came from. See
 [Verbose](/cli/output-formats#verbose).
 
 <Note>
-  With `--json`, `--quiet` or `--toon`, `-v` prints the workspace and project
+  With `--json`, `--quiet`, or `--toon`, `-v` prints the workspace and project
   as a second document after the list. Leave `-v` off when another program
   reads the output.
 </Note>
 
 ## Show a section
 
-Shows one section and the active tasks in it.
-For response details, see the [Get section details API reference](/api/sections/get).
+This command shows one section and the active tasks in it.
 
 ```bash
 neetoplanner sections show c4estsm --project k4w9x2p
 ```
 
-### Required arguments
+**Required arguments:**
 
-- `<sid>` - the section's SID, from `neetoplanner sections list`. It is also
-  the last part of the section's `url`.
+- `<sid>` - Section SID (from `sections list`)
 
-<SectionsShow />
+<SectionsShowFlags />
 
-```json
+The section SID is also the last part of the section's `url`.
+
+```json Sample output (--json)
 {
   "data": {
     "metadata": {
@@ -181,7 +180,7 @@ The tasks are listed in the order they have in the section. The command returns
 only the first 30 tasks, and it has no `--page` flag. The `pagination` block
 inside `data` tells you whether there are more. To see the rest, use
 `neetoplanner tasks list` (see [List tasks](/cli-reference/tasks#list-tasks)).
-It takes `--page`, covers every active task in the project and names each
+It takes `--page`, covers every active task in the project, and names each
 task's section.
 
 The command also works for archived and trashed sections. `-v` (`--verbose`)
@@ -189,20 +188,19 @@ prints the workspace and project again after the section.
 
 ## Create a section
 
-Adds a section to a project. For request details, see the
-[Create a section API reference](/api/sections/create).
+This command adds a section to a project.
 
 ```bash
 neetoplanner sections create "Review" --project k4w9x2p
 ```
 
-### Required arguments
+**Required arguments:**
 
-- `<name>` - the name of the new section. Quote it if it contains spaces.
+- `<name>` - Section name. Quote it if it contains spaces.
 
-<SectionsCreate />
+<SectionsCreateFlags />
 
-```json
+```json Sample output (--json)
 {
   "data": {
     "metadata": {

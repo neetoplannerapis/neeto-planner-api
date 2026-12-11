@@ -1,267 +1,136 @@
 ---
-title: "Utility"
-description: "Sign in and out, check the setup, print the version, upgrade, set up AI assistants, and install shell completion."
+title: "Utility commands"
+description: "Authentication, diagnostics, versioning, upgrades, AI-assistant setup, and shell completion."
 ---
 
-import Logout from "/snippets/cli/logout.mdx";
+import LogoutFlags from '/snippets/cli/logout.mdx'
 
 These commands manage the CLI itself rather than a NeetoPlanner resource.
 
-## login
+## Authentication
 
-Signs in to a workspace through the browser and stores the credential.
+### login
 
 ```bash
-neetoplanner login --subdomain acme
+neetoplanner login --subdomain your-workspace
 ```
 
-This command takes no flags of its own. Without `--subdomain` it asks for the
-subdomain:
+Opens your browser to sign in and saves credentials for the workspace. Omit `--subdomain` to be prompted.
 
-```text
-Enter your NeetoPlanner subdomain (e.g., 'acme' for acme.neetoplanner.com):
-```
-
-Enter only the subdomain, in lowercase, such as `acme` for
-`acme.neetoplanner.com`. See [Workspace subdomain](/cli/workspace-subdomain).
-
-The command opens your browser, prints the sign-in URL in case the browser does
-not open, and waits up to five minutes for you to finish:
-
-```text
-Opening browser for authentication...
-If the browser doesn't open, visit: https://acme.neetoplanner.com/api/cli/v1/login?token=...
-Waiting for authentication... done!
+```text Sample output
 Authenticated as oliver@example.com on acme.neetoplanner.com.
 ```
 
-If you do not finish within five minutes, the sign-in link expires and the
-command stops with `Authentication session expired. Please try again.` Run
-`neetoplanner login` again. If the CLI loses its connection to NeetoPlanner near
-the end of the wait, it stops with
-`NeetoPlanner CLI authentication timed out after 5 minutes. Please try again.`
-instead.
-
-Signing in to another workspace adds a second credential. Signing in again to
-the same workspace replaces its credential. A session lasts 30 days. After that,
-commands fail with `API error (401)` and suggest that you run `login` again. See
-[Authentication](/cli/authentication).
-
-## logout
-
-Removes stored credentials from this machine.
+### logout
 
 ```bash
-neetoplanner logout --subdomain acme
+neetoplanner logout --subdomain your-workspace
 neetoplanner logout --all
 ```
 
-<Logout />
+<LogoutFlags />
 
-| You run | What happens |
-| --- | --- |
-| `neetoplanner logout --subdomain acme` | Removes the credential for `acme`. |
-| `neetoplanner logout --all` | Removes every stored credential. |
-| `neetoplanner logout` with one workspace signed in | Removes that credential. |
-| `neetoplanner logout` with several signed in | Fails and asks for `--subdomain` or `--all`. |
-
-```text
+```text Sample output
 Signed out of acme.neetoplanner.com.
 ```
 
-`logout` deletes the credential from this machine only. It does not contact
-NeetoPlanner.
-
-## whoami
-
-Lists the workspaces you are signed in to.
+### whoami
 
 ```bash
 neetoplanner whoami
 ```
 
-This command takes no flags of its own. With one workspace signed in, it marks
-that workspace as the default, which means `--subdomain` can be left off:
+Lists each signed-in account and marks it `(default)` when only one is signed in. Pass `--subdomain <name>` to show one workspace.
 
-```text
+```text Sample output
 Authenticated as oliver@example.com on acme.neetoplanner.com (default).
 ```
 
-With several, it prints one line per workspace:
+## Diagnostics
 
-```text
-oliver@example.com on acme.neetoplanner.com
-oliver@example.com on beta.neetoplanner.com
-```
-
-`neetoplanner whoami --subdomain acme` shows just that workspace. `whoami` reads
-the stored credentials and does not contact NeetoPlanner. When piped, or with
-`--json`, it prints the same line as `{"message": "..."}`.
-
-## doctor
-
-Runs three checks and prints one line for each.
+### doctor
 
 ```bash
-neetoplanner doctor --subdomain acme
+neetoplanner doctor
 ```
 
-This command takes no flags of its own.
+Checks authentication, API reachability, and the CLI version. See [Troubleshooting](/cli/troubleshooting). When several workspaces are signed in, pass `--subdomain <name>`.
 
-```text
+```text Sample output
 ✓ Authentication: authenticated as oliver@example.com on acme.neetoplanner.com
 ✓ API connection: https://acme.neetoplanner.com (responding in 214ms)
 ✓ CLI version: 0.4.6
 ```
 
-| Check | What it does |
-| --- | --- |
-| Authentication | Looks for a stored credential for the workspace. It does not ask NeetoPlanner whether the session is still valid. |
-| API connection | Requests the workspace URL, waits up to 10 seconds, and reports how long the response took. |
-| CLI version | Prints the installed version. |
-
-Each check runs on its own. With `--subdomain`, the connection check runs even
-when no credential is stored for that workspace. Without `--subdomain`, the CLI
-needs exactly one signed-in workspace to know which URL to request. With none,
-or with several, the authentication check fails and the connection check is
-skipped.
-
-On a terminal, each line starts with `✓`, `✗` or `•` (skipped). When piped, the
-marks are `OK`, `FAIL` and `-`. With `--json`, the checks come as a list:
-
-```json
-{
-  "data": [
-    {
-      "name": "Authentication",
-      "ok": true,
-      "detail": "authenticated as oliver@example.com on acme.neetoplanner.com"
-    },
-    {
-      "name": "API connection",
-      "ok": true,
-      "detail": "https://acme.neetoplanner.com (responding in 214ms)"
-    },
-    {
-      "name": "CLI version",
-      "ok": true,
-      "detail": "0.4.6"
-    }
-  ]
-}
-```
-
-`doctor` exits with status `0` even when a check fails, so read its output
-rather than its exit code. To confirm that your session works, run a command
-that calls the API, such as `neetoplanner projects list`.
-
-## version
-
-Prints the version, the commit it was built from and the build date.
+### version
 
 ```bash
 neetoplanner version
 ```
 
-This command takes no flags of its own.
+Prints the CLI version, commit hash, and build date.
 
-```text
+```text Sample output
 neetoplanner 0.4.6 (commit: ac57fb8, built: 2026-12-10T07:47:28Z)
 ```
 
-When piped, or with `--json`, it prints the same details as JSON:
+### commands
 
-```json
-{"binary":"neetoplanner","commit":"ac57fb8","date":"2026-12-10T07:47:28Z","version":"0.4.6"}
+```bash
+neetoplanner commands
 ```
 
-`neetoplanner --version` (or `-v`) prints the text line.
+Prints the complete command and flag catalog for the installed version as JSON. It is useful in scripts and with AI assistants.
 
-## update
+```json Sample output
+[
+  {
+    "command": "neetoplanner tasks",
+    "description": "Manage tasks",
+    "subcommands": [
+      {
+        "command": "neetoplanner tasks list",
+        "description": "List tasks in a project",
+        "flags": [
+          { "name": "pending", "type": "bool", "default": "false", "description": "Show the pending tasks" }
+        ]
+      }
+    ]
+  }
+]
+```
 
-Upgrades the CLI to the latest release.
+## Upgrade
+
+### update
 
 ```bash
 neetoplanner update
 ```
 
-This command takes no flags of its own. It upgrades the CLI the same way it was
-installed, prints the method it detected and the command it runs, then runs it:
+Updates the CLI to the latest release using the method that installed it. When the binary lives in a Homebrew Cellar it runs `brew update && brew upgrade neetozone/tap/neetoplanner`. On other macOS and Linux installs it downloads the shell installer to a temporary file and runs it. On Windows it runs the PowerShell installer. The installers are the same ones the [Installation](/cli/installation) page uses, fetched over HTTPS. The command prints the detected method and the command it runs, and exits non-zero if that command fails.
 
-```text
+```text Sample output
 Detected Homebrew install.
 Running: brew update && brew upgrade neetozone/tap/neetoplanner
 ```
 
-| Detected install | What it runs |
-| --- | --- |
-| Homebrew, when the binary is inside a Homebrew Cellar | `brew update && brew upgrade neetozone/tap/neetoplanner` |
-| Windows | The PowerShell installer, `install.ps1` |
-| Anything else | The shell installer, `install.sh`, downloaded to a temporary file and run with `sh` |
+After upgrading, re-run `neetoplanner completion <shell>` and any `neetoplanner setup` command you use so their files match the new version.
 
-Both installers come from
-`https://neeto-downloads.s3.amazonaws.com/cli/NeetoPlanner/latest/`. On Windows
-the command is:
+## AI-assistant setup
 
-```powershell
-irm https://neeto-downloads.s3.amazonaws.com/cli/NeetoPlanner/latest/install.ps1 | iex
-```
-
-If that command fails, `update` exits with a non-zero status. See
-[Installation](/cli/installation) for the installers.
-
-### Outdated versions stop working
-
-Other commands refuse to run when a newer release is out:
-
-```text
-neetoplanner 0.4.5 is outdated (latest: 0.4.6). Run 'neetoplanner update' to continue.
-```
-
-The CLI checks for a new release at most once a day and stores the result in
-`~/.config/neetoplanner/version-check.json`. If it cannot reach the download
-server within two seconds, the command runs anyway. `update`, `version`,
-`doctor`, `completion` and `help` skip the check. To skip it for every command,
-set `NEETO_SKIP_VERSION_CHECK` to any value:
-
-```bash
-NEETO_SKIP_VERSION_CHECK=1 neetoplanner tasks list
-```
-
-After upgrading, run `neetoplanner completion <shell>` and any
-`neetoplanner setup` command you use again, so their files match the new
-version.
-
-## setup
-
-Adds NeetoPlanner instructions to an AI coding assistant.
+Add NeetoPlanner instructions to your AI coding assistant. See [AI assistants](/cli/ai-assistants) for details.
 
 ```bash
 neetoplanner setup claude
+neetoplanner setup cursor
+neetoplanner setup windsurf
+neetoplanner setup copilot
+neetoplanner setup gemini
+neetoplanner setup codex
 ```
 
-These commands take no flags of their own. Every target except `claude` writes
-into the current directory, so run it from the root of the project the
-assistant works in.
-
-| Command | What it writes |
-| --- | --- |
-| `neetoplanner setup claude` | A Claude Code plugin in `~/.config/neetoplanner/claude-plugin`. Claude Code must be installed, so `~/.claude` must exist. |
-| `neetoplanner setup cursor` | `.cursor/rules/neetoplanner.mdc`, overwritten on each run. |
-| `neetoplanner setup windsurf` | `.windsurf/rules/neetoplanner.md`, overwritten on each run. |
-| `neetoplanner setup copilot` | A NeetoPlanner section in `.github/copilot-instructions.md`. |
-| `neetoplanner setup gemini` | A NeetoPlanner section in `GEMINI.md`. |
-| `neetoplanner setup codex` | A NeetoPlanner section in `AGENTS.md`. |
-
-`copilot`, `gemini` and `codex` keep the rest of the file. The section sits
-between `<!-- neetoplanner:start -->` and `<!-- neetoplanner:end -->`, and a
-second run replaces it instead of adding a copy. Every target except `claude`
-prints `Wrote <file>` for a new file and `Updated <file>` for an existing one.
-
-`setup claude` cannot finish the install by itself. It prints the two slash
-commands to run inside Claude Code:
-
-```text
+```text Sample output
 NeetoPlanner plugin extracted to /Users/oliver/.config/neetoplanner/claude-plugin
 
 To finish installation, open Claude Code and run these slash commands:
@@ -271,91 +140,36 @@ To finish installation, open Claude Code and run these slash commands:
 (Claude Code installs plugins via interactive slash commands — there is no shell equivalent today.)
 ```
 
-See [AI assistants](/cli/ai-assistants).
-
-## commands
-
-Prints every command and its flags as JSON.
-
-```bash
-neetoplanner commands
-```
-
-The catalog describes the installed version, so scripts and AI assistants can
-discover commands without reading `--help`. It leaves out the `help`,
-`completion` and `commands` commands, the `--help` flag, the global flags, and
-the `-v` (`--verbose`) flag of `projects list`, `sections list`,
-`sections show` and `tasks list`.
-
-The output is a JSON list, and each entry holds a command and its subcommands.
-The output starts with this entry:
-
-```json
-{
-  "command": "neetoplanner config",
-  "description": "Manage CLI preferences",
-  "subcommands": [
-    {
-      "command": "neetoplanner config get",
-      "description": "Show a preference"
-    },
-    {
-      "command": "neetoplanner config set",
-      "description": "Set a preference"
-    },
-    {
-      "command": "neetoplanner config unset",
-      "description": "Clear a preference"
-    }
-  ]
-}
-```
-
 ## Shell completion
 
-`neetoplanner completion <shell>` writes the completion script and sets up your
-shell to load it the next time it starts. There is nothing to source by hand.
+Shell completion fills in command names, subcommands, and flags when you press `Tab`. It saves you from having to remember the full command tree or look up `--help`.
+
+`neetoplanner completion <shell>` installs completion for your shell. For zsh, bash, and PowerShell it writes the script under `~/.config/neetoplanner/completions` and adds a marked block to `~/.zshrc`, `~/.bashrc`, or `~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1` that loads it the next time the shell starts. For fish it writes `~/.config/fish/completions/neetoplanner.fish`, which fish loads on its own.
 
 <CodeGroup>
-```bash zsh
+```bash Zsh
 neetoplanner completion zsh
 ```
 
-```bash bash
+```bash Bash
 neetoplanner completion bash
 ```
 
-```bash fish
+```bash Fish
 neetoplanner completion fish
 ```
 
-```powershell powershell
+```powershell PowerShell
 neetoplanner completion powershell
 ```
 </CodeGroup>
 
-| Shell | Script | Loaded by |
-| --- | --- | --- |
-| zsh | `~/.config/neetoplanner/completions/_neetoplanner` | A marked block in `~/.zshrc` |
-| bash | `~/.config/neetoplanner/completions/neetoplanner.bash` | A marked block in `~/.bashrc` |
-| fish | `~/.config/fish/completions/neetoplanner.fish` | fish, on its own |
-| powershell | `~/.config/neetoplanner/completions/neetoplanner.ps1` | A marked block in `~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1` |
+Start a new shell (or run `source ~/.zshrc`) to enable it. After upgrading the CLI, run the command again to update the available completions. Re-running it replaces the existing script and configuration without adding duplicates.
 
-```text
-Installed zsh completion:
-  script: /Users/oliver/.config/neetoplanner/completions/_neetoplanner (overwritten)
-  loader: added to /Users/oliver/.zshrc
-Start a new shell (or run: source /Users/oliver/.zshrc) to use it.
-Re-run "neetoplanner completion zsh" after upgrading to keep completions current with the latest commands.
-```
+<Note>
+  To configure it yourself, pass `--print` to write the raw script to standard output instead of installing it:
 
-Running the command again replaces the script and the marked block instead of
-adding copies. Run it again after upgrading, because the script lists only the
-commands the installed version has.
-
-Pass `--print` to write the script to standard output instead of installing it.
-Use this when a package manager or a dotfiles repository owns the file:
-
-```bash
-neetoplanner completion zsh --print > /usr/local/share/zsh/site-functions/_neetoplanner
-```
+  ```bash
+  neetoplanner completion zsh --print
+  ```
+</Note>

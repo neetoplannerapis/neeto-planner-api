@@ -1,6 +1,6 @@
 ---
 title: "Config"
-description: "Save a default project for each workspace so section and task commands can leave out --project."
+description: "Set, show, and clear the default project for each workspace."
 ---
 
 `config` stores preferences on your machine. It has one key, `default-project`,
@@ -51,21 +51,18 @@ sign in. With several workspaces signed in, pass `--subdomain`. See
 
 ## Set a preference
 
-Saves a value for a key.
+This command saves a value for a key.
 
 ```bash
 neetoplanner config set default-project k4w9x2p
 ```
 
-### Required arguments
+**Required arguments:**
 
-- `<key>` - `default-project`.
-- `<value>` - the project SID. Run `neetoplanner projects list` to find it (see
-  [Projects](/cli-reference/projects)).
+- `<key>` - `default-project`
+- `<value>` - Project SID (from `projects list`)
 
-This command takes no flags of its own.
-
-```text
+```text Sample output
 Set default-project to k4w9x2p for acme.
 ```
 
@@ -75,19 +72,17 @@ shows up on the next section or task command as
 
 ## Show a preference
 
-Prints the saved value, and nothing else, so a script can read it.
+This command prints the saved value, and nothing else, so a script can read it.
 
 ```bash
 neetoplanner config get default-project
 ```
 
-### Required arguments
+**Required arguments:**
 
-- `<key>` - `default-project`.
+- `<key>` - `default-project`
 
-This command takes no flags of its own.
-
-```text
+```text Sample output
 k4w9x2p
 ```
 
@@ -99,19 +94,17 @@ No default-project set for acme.
 
 ## Clear a preference
 
-Removes the saved value for the workspace.
+This command removes the saved value for the workspace.
 
 ```bash
 neetoplanner config unset default-project
 ```
 
-### Required arguments
+**Required arguments:**
 
-- `<key>` - `default-project`.
+- `<key>` - `default-project`
 
-This command takes no flags of its own.
-
-```text
+```text Sample output
 Cleared default-project for acme.
 ```
 
@@ -139,6 +132,6 @@ Preferences live in one file, next to your credentials:
 The CLI removes the file when you clear the last value in it.
 
 <Note>
-  `config` commands print plain text, even with `--json`, `--quiet` or
+  `config` commands print plain text, even with `--json`, `--quiet`, or
   `--toon`.
 </Note>

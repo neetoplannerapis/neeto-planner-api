@@ -1,22 +1,21 @@
 ---
 title: "Tasks"
-description: "List the tasks in a project, create tasks, and update, complete or reopen them."
+description: "List, create, and update the tasks in a project."
 ---
 
-import TasksList from "/snippets/cli/tasks/list.mdx";
-import TasksCreate from "/snippets/cli/tasks/create.mdx";
-import TasksUpdate from "/snippets/cli/tasks/update.mdx";
+import TasksListFlags from '/snippets/cli/tasks/list.mdx'
+import TasksCreateFlags from '/snippets/cli/tasks/create.mdx'
+import TasksUpdateFlags from '/snippets/cli/tasks/update.mdx'
 
 A task belongs to a project and sits in one of its sections. For fields and
-response details, see the [Tasks API reference](/api/tasks/list).
+response details, see [List tasks](/api/tasks/list),
+[Create task](/api/tasks/create), and [Update task](/api/tasks/update) in the
+API reference.
 
 A task is identified by its handle, a number such as `42`. The handle appears in
 the `HANDLE` column of `tasks list` and at the end of the task's URL, such as
 `https://acme.neetoplanner.com/projects/k4w9x2p/tasks/42`. `tasks update` takes
 the handle.
-
-JSON samples on this page use `--json`, which is also the format you get when
-output is piped. See [Output formats](/cli/output-formats).
 
 ## Choose the project
 
@@ -30,16 +29,23 @@ SID from the first of these that is set:
 
 `--project` takes a project SID, such as `k4w9x2p`, not a project name. Run
 `neetoplanner projects list` to find it (see [Projects](/cli-reference/projects)).
-If none of the three is set, the command stops and tells you so. See
-[Config](/cli-reference/config) to save a default.
+If none of the three is set, the command stops with:
+
+```text
+No project specified. Pass --project, set NEETOPLANNER_PROJECT, or run:
+  neetoplanner config set default-project <sid>
+```
+
+A SID that matches no project fails with `API error (404): Project does not exist.`
+See [Config](/cli-reference/config) to save a default.
 
 These commands act with your own permissions in the project. If your project
 role does not allow a change, the API rejects it.
 
 ## List tasks
 
-Lists the active tasks in a project, oldest first, 30 to a page. `ls` is an
-alias for `list`.
+This command lists the active tasks in a project, oldest first, 30 to a page.
+`ls` is an alias for `list`.
 
 ```bash
 neetoplanner tasks list
@@ -47,7 +53,7 @@ neetoplanner tasks list --project k4w9x2p --pending
 neetoplanner tasks list --project k4w9x2p --page 2 --page-size 100
 ```
 
-<TasksList />
+<TasksListFlags />
 
 Without a flag, the command lists completed and pending tasks together.
 `--completed` lists only completed tasks and `--pending` lists only pending
@@ -55,7 +61,7 @@ ones. If you pass both, `--completed` wins.
 
 On a terminal the tasks print as a table:
 
-```text
+```text Sample output
 NAME                      COMPLETED   DUEDATE      HANDLE   TAGS
 ───────────────────────   ─────────   ──────────   ──────   ─────────────────
 Publish the launch post   Yes         2026-12-12   41       launch, marketing
@@ -74,7 +80,7 @@ The table leaves out each task's assignees and section. To see them, add `-v`
 workspace and project, or use `--json`. See
 [Verbose](/cli/output-formats#verbose).
 
-```json
+```json Sample output (--json)
 {
   "data": [
     {
@@ -169,7 +175,7 @@ workspace and project, or use `--json`. See
 `assigned_to` lists each assignee's name and email.
 
 <Note>
-  With `--json`, `--quiet` or `--toon`, `-v` prints the workspace and project
+  With `--json`, `--quiet`, or `--toon`, `-v` prints the workspace and project
   as a second document after the list. Leave `-v` off when another program
   reads the output.
 </Note>
@@ -179,8 +185,7 @@ To read every page in a script, increase `--page` until it reaches
 
 ## Create a task
 
-Creates a task in a section. For request details, see the
-[Create a task API reference](/api/tasks/create).
+This command creates a task in a section.
 
 ```bash
 neetoplanner tasks create "Write the release notes" \
@@ -193,21 +198,19 @@ neetoplanner tasks create "Write the release notes" \
   --json
 ```
 
-### Required arguments
+**Required arguments:**
 
-- `<title>` - the task's title. Quote it if it contains spaces.
+- `<title>` - Task title. Quote it if it contains spaces.
 
-<TasksCreate />
+<TasksCreateFlags />
 
-<Info>
-  `--section` is required, although the flag table does not mark it. Without
-  it the command fails with
-  `API error (422): param is missing or the value is empty or invalid: section_sid`.
-  Pass the SID of an active section in the project. `neetoplanner sections list`
-  prints it (see [List sections](/cli-reference/sections#list-sections)).
-</Info>
+`--section` is required, although the flag table does not mark it. Pass the SID
+of an active section in the project, from
+[`sections list`](/cli-reference/sections#list-sections). Without it the command
+fails with
+`API error (422): param is missing or the value is empty or invalid: section_sid`.
 
-```json
+```json Sample output (--json)
 {
   "data": {
     "metadata": {
@@ -304,9 +307,8 @@ handle=$(neetoplanner tasks create "Check the mobile layout" \
 
 ## Update a task
 
-Changes a task's title, assignee, due date, tags or completion state. Only the
-flags you pass are changed. For request details, see the
-[Update a task API reference](/api/tasks/update).
+This command changes a task's title, assignee, due date, tags, or completion
+state. Only the flags you pass are changed.
 
 ```bash
 neetoplanner tasks update 42 --project k4w9x2p --completed
@@ -315,14 +317,15 @@ neetoplanner tasks update 42 --project k4w9x2p --title "Update the pricing and p
 neetoplanner tasks update 42 --project k4w9x2p --assignee sam@example.com --tags launch,marketing
 ```
 
-### Required arguments
+**Required arguments:**
 
-- `<id>` - the task's handle, such as `42`, from `neetoplanner tasks list`. The
-  task must belong to the project the command uses.
+- `<id>` - Task handle, such as `42` (from `tasks list`)
 
-<TasksUpdate />
+<TasksUpdateFlags />
 
-```json
+The task must belong to the project the command uses.
+
+```json Sample output (--json)
 {
   "data": {
     "metadata": {
@@ -402,22 +405,3 @@ No fields to update. Pass --title, --assignee, --due, --tags, --completed, or --
 ```
 
 If any value is rejected, nothing about the task changes.
-
-## Errors
-
-API errors print the status, the server's message and a suggestion. The task
-commands can return these messages:
-
-| Message | Cause |
-| --- | --- |
-| `param is missing or the value is empty or invalid: section_sid` | `tasks create` ran without `--section`. |
-| `Section does not exist.` | The `--section` SID is not an active section of the project. |
-| `Task does not exist.` | No task in the project has that handle. |
-| `Assignee must be an active member of this project.` | The `--assignee` email does not belong to an active project member. |
-| `due_date must be a valid date in YYYY-MM-DD format.` | `--due` is not a valid `YYYY-MM-DD` date. |
-| `Unknown project tags: urgent.` | A `--tags` name does not match a tag in the project. |
-| `tags must be an array of non-empty tag names.` | A `--tags` value has an empty name, such as `--tags launch,`. |
-| `This project has no standard assignee field.` | `--assignee` was used in a project that has no **Assigned to** field. |
-| `This project has no standard due-date field.` | `--due` was used in a project that has no **Due date** field. |
-| `Access denied. You are not authorized to perform this action.` | You are not a member of the project, or your project role does not allow the change (HTTP 403). |
-| `Project does not exist.` | The project SID is wrong, or `tasks create` ran against an archived or trashed project. |
