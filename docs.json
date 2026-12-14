@@ -128,7 +128,7 @@
   "redirects": [
     {
       "source": "/mcp/:slug*",
-      "destination": "https://www.neeto.com/neetoplanner/mcp"
+      "destination": "https://www.neeto.com/neetoplanner/ai-tools"
     }
   ],
   "api": {
