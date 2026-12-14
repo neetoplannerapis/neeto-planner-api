@@ -5,7 +5,7 @@ description: "Understand how to retrieve task numbers for use in your API calls.
 
 ## What is a task number?
 
-A task number is the number NeetoPlanner gives each task, for example **#157**. The API calls it `handle` and takes it without the `#`. The CLI calls it the handle. It's required to [update a task](/api/tasks/update), together with the [project ID](/api/getting-project-id): `/projects/{project_sid}/tasks/{handle}`.
+A task number is the number NeetoPlanner gives each task, for example **#157**. The API calls it `handle` and takes it without the `#`. The CLI calls it the handle. It's required to [get a task](/api/tasks/get) or [update a task](/api/tasks/update), together with the [project ID](/api/getting-project-id): `/projects/{project_sid}/tasks/{handle}`.
 
 <Note>
   The [Create task](/api/tasks/create) response also has an `id` field. Do not use it in task URLs; always use `handle`. An `id` that starts with digits is read as the task number made of those digits, so the request can act on a different task.

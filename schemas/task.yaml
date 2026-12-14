@@ -120,8 +120,8 @@ components:
             current_page_number: 5
             page_size: 2
 
-    # Create task response structure
-    created_task_response:
+    # Get and create task response structure
+    task_details_response:
       allOf:
         - type: object
           properties:

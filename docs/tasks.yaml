@@ -83,13 +83,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "../schemas/task.yaml#/components/schemas/created_task_response"
+                $ref: "../schemas/task.yaml#/components/schemas/task_details_response"
         "200":
           description: OK - The project already has a task with this `external_idempotency_key`. The response is that task, and nothing is created or changed.
           content:
             application/json:
               schema:
-                $ref: "../schemas/task.yaml#/components/schemas/created_task_response"
+                $ref: "../schemas/task.yaml#/components/schemas/task_details_response"
         "401":
           $ref: "../schemas/common.yaml#/unauthorized_response"
         "403":
@@ -184,6 +184,47 @@ paths:
                     error: "Unprocessable entity"
 
   /projects/{project_sid}/tasks/{handle}:
+    get:
+      summary: Get task details
+      tags:
+        - Tasks
+      description: >
+        Returns a task with its description and its link in NeetoPlanner. You
+        can get archived and trashed tasks too, and tasks in archived or
+        trashed sections and projects.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+        - $ref: "../schemas/task.yaml#/task_handle_param"
+      responses:
+        "200":
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/task.yaml#/components/schemas/task_details_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "404":
+          description: Not Found - The project or the task does not exist
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                task_not_found:
+                  summary: Task not found
+                  value:
+                    error: "Task does not exist."
+
     patch:
       summary: Update a task
       tags:

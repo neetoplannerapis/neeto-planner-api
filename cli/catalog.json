@@ -225,6 +225,17 @@
         ]
       },
       {
+        "command": "neetoplanner tasks done",
+        "description": "Mark a task as completed",
+        "flags": [
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          }
+        ]
+      },
+      {
         "command": "neetoplanner tasks list",
         "description": "List tasks in a project",
         "flags": [
@@ -252,6 +263,17 @@
             "default": "false",
             "description": "Show the pending tasks"
           },
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          }
+        ]
+      },
+      {
+        "command": "neetoplanner tasks show",
+        "description": "Show a task",
+        "flags": [
           {
             "name": "project",
             "type": "string",

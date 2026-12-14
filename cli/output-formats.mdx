@@ -183,7 +183,7 @@ neetoplanner sections list --project k4w9x2p --json
 
 | Key | Contents |
 | --- | --- |
-| `data` | For list commands, the array of records. For `sections show`, `sections create`, `tasks create`, and `tasks update`, the whole API response, including its `metadata` block. |
+| `data` | For list commands, the array of records. For `sections show`, `sections create`, `tasks show`, `tasks create`, `tasks update`, and `tasks done`, the whole API response, including its `metadata` block. |
 | `breadcrumbs` | Related commands to run next. Omitted when there are none. |
 | `pagination` | Present only on list commands. |
 
@@ -212,7 +212,7 @@ For commands that return a single result, `--quiet` prints:
 | --- | --- |
 | `sections create` | The new section's SID |
 | `tasks create` | The new task's `id`, a UUID |
-| `sections show` and `tasks update` | The whole API response, as compact JSON |
+| `sections show`, `tasks show`, `tasks update`, and `tasks done` | The whole API response, as compact JSON |
 | `login`, `logout`, and `whoami` | `success` |
 
 Create commands print just an identifier, which makes it easy to capture:
@@ -223,9 +223,10 @@ neetoplanner tasks create "Check the launch copy" --project k4w9x2p --section "$
 ```
 
 <Warning>
-  `tasks update` takes the task's `handle`, not the `id` that `tasks create --quiet`
-  prints. Never pass the `id`: one that starts with digits is read as the task
-  number made of those digits, so the update can change a different task. To capture the handle of a new task, use `--json` and read
+  `tasks show`, `tasks update`, and `tasks done` take the task's `handle`, not
+  the `id` that `tasks create --quiet` prints. Never pass the `id`: one that
+  starts with digits is read as the task number made of those digits, so the
+  command can act on a different task. To capture the handle of a new task, use `--json` and read
   `.data.handle`, as shown in [JSON](#json).
 </Warning>
 

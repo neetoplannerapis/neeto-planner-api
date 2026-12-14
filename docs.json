@@ -75,6 +75,7 @@
             "icon": "square-check",
             "pages": [
               "api/tasks/list",
+              "api/tasks/get",
               "api/tasks/create",
               "api/tasks/update"
             ]

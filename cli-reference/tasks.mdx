@@ -1,22 +1,24 @@
 ---
 title: "Tasks"
-description: "List, create, and update the tasks in a project."
+description: "List, show, create, update, and complete the tasks in a project."
 ---
 
 import TasksListFlags from '/snippets/cli/tasks/list.mdx'
+import TasksShowFlags from '/snippets/cli/tasks/show.mdx'
 import TasksCreateFlags from '/snippets/cli/tasks/create.mdx'
 import TasksUpdateFlags from '/snippets/cli/tasks/update.mdx'
+import TasksDoneFlags from '/snippets/cli/tasks/done.mdx'
 
 A task belongs to a project and sits in one of its sections. For fields and
 response details, see [List tasks](/api/tasks/list),
-[Create task](/api/tasks/create), and [Update task](/api/tasks/update) in the
-API reference.
+[Get task](/api/tasks/get), [Create task](/api/tasks/create), and
+[Update task](/api/tasks/update) in the API reference.
 
 A task is identified by its handle, a number such as `42`. The handle appears in
 the `HANDLE` column of `tasks list` and at the end of the task's URL, such as
-`https://acme.neetoplanner.com/projects/k4w9x2p/tasks/42`. `tasks update` takes
-the handle. The API docs call it the task number; see
-[Getting the task number](/api/getting-task-number).
+`https://acme.neetoplanner.com/projects/k4w9x2p/tasks/42`. `tasks show`,
+`tasks update`, and `tasks done` take the handle. The API docs call it the task
+number; see [Getting the task number](/api/getting-task-number).
 
 ## Choose the project
 
@@ -183,6 +185,85 @@ workspace and project, or use `--json`. See
 
 To read every page in a script, increase `--page` until it reaches
 `pagination.total_pages`. See [Output formats](/cli/output-formats#pagination).
+
+## Show a task
+
+This command prints one task with its description and its link in
+NeetoPlanner.
+
+```bash
+neetoplanner tasks show 42 --project k4w9x2p
+```
+
+**Required arguments:**
+
+- `<id>` - Task handle, such as `42` (from `tasks list`)
+
+<TasksShowFlags />
+
+The task must belong to the project the command uses. Archived and trashed
+tasks are shown too.
+
+```json Sample output (--json)
+{
+  "data": {
+    "metadata": {
+      "organization": {
+        "id": "5d1c2a7e-3f0b-4c8e-9a61-2b7d4e9f0c13",
+        "name": "Acme"
+      },
+      "project": {
+        "sid": "k4w9x2p",
+        "name": "Website redesign",
+        "members_count": 4,
+        "sections_count": 2,
+        "is_template": false,
+        "is_trashed": false,
+        "is_archived": false
+      }
+    },
+    "id": "8f3b6d2e-1c4a-4e7b-9d5f-2a6c8e0b4f17",
+    "description": "\u003cp\u003eAdd the new team plan.\u003c/p\u003e",
+    "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/42",
+    "name": "Update the pricing page",
+    "completed": false,
+    "handle": 42,
+    "assigned_to": [
+      {
+        "member": {
+          "name": "Oliver Smith",
+          "email": "oliver@example.com"
+        }
+      }
+    ],
+    "duedate": "2026-12-18",
+    "tags": [
+      "marketing"
+    ],
+    "section": {
+      "sid": "c4estsm",
+      "name": "Backlog",
+      "url": "https://acme.neetoplanner.com/projects/k4w9x2p/tasks/sections/c4estsm",
+      "archived_at": null,
+      "trashed_at": null
+    }
+  },
+  "breadcrumbs": [
+    {
+      "label": "List tasks",
+      "command": "neetoplanner tasks list --project k4w9x2p"
+    },
+    {
+      "label": "Update task",
+      "command": "neetoplanner tasks update 42 --title \u003ctitle\u003e --project k4w9x2p"
+    }
+  ]
+}
+```
+
+`description` is HTML, or `null` when the task has none. The JSON output
+escapes `<` and `>` as `\u003c` and `\u003e`. See
+[JSON](/cli/output-formats#json).
 
 ## Create a task
 
@@ -406,3 +487,23 @@ No fields to update. Pass --title, --assignee, --due, --tags, --completed, or --
 ```
 
 If any value is rejected, nothing about the task changes.
+
+## Mark a task as done
+
+This command marks a task as completed. It sends the same request as
+`tasks update <id> --completed`.
+
+```bash
+neetoplanner tasks done 42 --project k4w9x2p
+```
+
+**Required arguments:**
+
+- `<id>` - Task handle, such as `42` (from `tasks list`)
+
+<TasksDoneFlags />
+
+The output is the completed task, in the same shape as the
+[`tasks update`](#update-a-task) output. Its breadcrumbs suggest
+`neetoplanner tasks update 42 --pending --project k4w9x2p` to reopen the task.
+Running `tasks done` on a task that is already completed changes nothing.

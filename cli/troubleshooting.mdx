@@ -131,8 +131,9 @@ add a line that names the command's help, for example
     find the SID.
   </Accordion>
   <Accordion title="API error (404): Task does not exist.">
-    **Problem**: no task in the project has that handle. `tasks update` takes
-    the task's `handle`, the number at the end of the task's URL, not its `id`.
+    **Problem**: no task in the project has that handle. `tasks show`,
+    `tasks update`, and `tasks done` take the task's `handle`, the number at the
+    end of the task's URL, not its `id`.
     `tasks create --quiet` prints the `id`. An `id` gives this error or, if it
     starts with digits, acts on the task with that number. See
     [Quiet](/cli/output-formats#quiet). <br />
@@ -141,14 +142,15 @@ add a line that names the command's help, for example
   </Accordion>
   <Accordion title="accepts 1 arg(s), received 0">
     **Problem**: the command needs a positional argument, such as the task title
-    for `tasks create` or the task handle for `tasks update`. <br />
+    for `tasks create` or the task handle for `tasks show`, `tasks update`, or
+    `tasks done`. <br />
     **Solution**: run the help command the error names, such as
     `neetoplanner tasks create --help`.
   </Accordion>
   <Accordion title="No fields to update. Pass --title, --assignee, --due, --tags, --completed, or --pending.">
     **Problem**: `tasks update` ran without a change. <br />
     **Solution**: pass at least one of the flags the message lists. To complete
-    a task, run `neetoplanner tasks update <handle> --completed`.
+    a task, run `neetoplanner tasks done <handle>`.
   </Accordion>
   <Accordion title="if any flags in the group [pending completed] are set none of the others can be">
     **Problem**: some flags exclude each other, such as `--completed` and
