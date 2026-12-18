@@ -81,6 +81,18 @@
             ]
           },
           {
+            "group": "Messages",
+            "icon": "message",
+            "pages": [
+              "api/messages/list",
+              "api/messages/get",
+              "api/messages/create",
+              "api/messages/update",
+              "api/messages/list-comments",
+              "api/messages/create-comment"
+            ]
+          },
+          {
             "group": "Team members",
             "icon": "user-group",
             "pages": [
@@ -118,6 +130,7 @@
               "cli-reference/projects",
               "cli-reference/sections",
               "cli-reference/tasks",
+              "cli-reference/messages",
               "cli-reference/config",
               "cli-reference/utility"
             ]

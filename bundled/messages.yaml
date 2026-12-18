@@ -1,0 +1,753 @@
+openapi: 3.0.3
+info:
+  title: NeetoPlanner Messages APIs
+  version: 1.0.0
+servers:
+  - description: NeetoPlanner APIs
+    url: https://{your-subdomain}.neetoplanner.com/api/external/v1
+    variables:
+      your-subdomain:
+        default: spinkart
+        description: Replace **spinkart** with your [workspace's subdomain](/api/workspace-subdomain).
+tags:
+  - name: Messages
+    description: APIs to read and post messages (write-ups) on a project's message boards, and their comments.
+paths:
+  /projects/{project_sid}/messages:
+    get:
+      summary: List messages
+      tags:
+        - Messages
+      description: |
+        Lists the messages on the message boards of a project, newest first, without their bodies. Archived and trashed messages are left out, and so are the messages on an archived or trashed message board.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+        - in: query
+          name: message_board_sid
+          description: Only messages on this message board. It is the last part of the board's URL. Omit it to list the messages of every board in the project.
+          required: false
+          schema:
+            type: string
+            example: cjeck52
+        - $ref: '#/components/parameters/page_number_param'
+        - $ref: '#/components/parameters/page_size_param'
+      responses:
+        '200':
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/message_list_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '404':
+          description: Not Found - The project or the message board does not exist
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: Project does not exist.
+                message_board_not_found:
+                  summary: Message board not found
+                  value:
+                    error: Message board does not exist.
+    post:
+      summary: Create a message
+      tags:
+        - Messages
+      description: |
+        Posts a message on a message board of an active project and notifies the project members according to their preferences. The request acts for the team member in `user_email`, who must be a member of the project. In a template, they need the Manage templates permission instead. Every successful request posts another message, so check the list before you retry one.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/create_message_request'
+      responses:
+        '201':
+          description: Created - Message posted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/message_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '403':
+          $ref: '#/components/responses/forbidden_response'
+        '404':
+          description: Not Found - The project does not exist or is archived or trashed, the message board does not exist, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: Project does not exist.
+                message_board_not_found:
+                  summary: Message board not found
+                  value:
+                    error: Message board does not exist.
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: User does not exist.
+        '422':
+          description: Unprocessable Entity - `user_email` or `message` is missing, a value is invalid, or the body is not valid JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: 'param is missing or the value is empty or invalid: user_email'
+                message_missing:
+                  summary: message is missing or empty
+                  value:
+                    error: 'param is missing or the value is empty or invalid: message'
+                value_not_string:
+                  summary: A value is not a string
+                  value:
+                    error: title must be a string.
+                body_blank:
+                  summary: Body is missing or blank
+                  value:
+                    error: Body can't be blank
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: Unprocessable entity
+  /projects/{project_sid}/messages/{message_sid}:
+    get:
+      summary: Get message details
+      tags:
+        - Messages
+      description: |
+        Returns a message with its body. You can get archived messages too, but not trashed ones.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+        - $ref: '#/components/parameters/message_sid_param'
+      responses:
+        '200':
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/message_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '404':
+          description: Not Found - The project or the message does not exist
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: Project does not exist.
+                message_not_found:
+                  summary: Message not found
+                  value:
+                    error: Message does not exist.
+    patch:
+      summary: Update a message
+      tags:
+        - Messages
+      description: |
+        Updates the title or the body of a message. Only the fields you send change, and a new body replaces the whole body. To send a new body, also send the `updated_at` of the message you read. If the message changed since then, the request fails with a 409: get the message again and redo your edit. The request acts for the team member in `user_email`, who must be a member of the project and either the author of the message or a Project admin. The `PUT` method works too.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+        - $ref: '#/components/parameters/message_sid_param'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/update_message_request'
+      responses:
+        '200':
+          description: OK - Message updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/message_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '403':
+          $ref: '#/components/responses/forbidden_response'
+        '404':
+          description: Not Found - The project or the message does not exist, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: Project does not exist.
+                message_not_found:
+                  summary: Message not found
+                  value:
+                    error: Message does not exist.
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: User does not exist.
+        '409':
+          description: Conflict - The message has changed since the `updated_at` you sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: This message has changed since you read it. Read it again and retry with its current updated_at.
+        '422':
+          description: Unprocessable Entity - `user_email` is missing, no field to change was sent, a value is invalid, or the body is not valid JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: 'param is missing or the value is empty or invalid: user_email'
+                message_missing:
+                  summary: message is missing or has no field to change
+                  value:
+                    error: 'param is missing or the value is empty or invalid: message'
+                value_not_string:
+                  summary: A value is not a string
+                  value:
+                    error: title must be a string.
+                updated_at_missing:
+                  summary: body is sent without updated_at
+                  value:
+                    error: Pass the updated_at of the message you read to replace its body.
+                title_blank:
+                  summary: Title is blank
+                  value:
+                    error: Title can't be blank
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: Unprocessable entity
+  /projects/{project_sid}/messages/{message_sid}/comments:
+    get:
+      summary: List message comments
+      tags:
+        - Messages
+      description: |
+        Lists the comments on a message, oldest first.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+        - $ref: '#/components/parameters/message_sid_param'
+        - $ref: '#/components/parameters/page_number_param'
+        - $ref: '#/components/parameters/page_size_param'
+      responses:
+        '200':
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/comment_list_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '404':
+          description: Not Found - The project or the message does not exist
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: Project does not exist.
+                message_not_found:
+                  summary: Message not found
+                  value:
+                    error: Message does not exist.
+    post:
+      summary: Create a message comment
+      tags:
+        - Messages
+      description: |
+        Adds a comment to a message in an active project. The request acts for the team member in `user_email`, who must be a member of the project. In a template, they need the Manage templates permission instead. Every successful request adds another comment.
+      parameters:
+        - $ref: '#/components/parameters/api_key_header'
+        - $ref: '#/components/parameters/accept_header'
+        - $ref: '#/components/parameters/project_sid_param'
+        - $ref: '#/components/parameters/message_sid_param'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/create_comment_request'
+      responses:
+        '201':
+          description: Created - Comment added successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/comment_response'
+        '401':
+          $ref: '#/components/responses/unauthorized_response'
+        '403':
+          $ref: '#/components/responses/forbidden_response'
+        '404':
+          description: Not Found - The project does not exist or is archived or trashed, the message does not exist, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: Project does not exist.
+                message_not_found:
+                  summary: Message not found
+                  value:
+                    error: Message does not exist.
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: User does not exist.
+        '422':
+          description: Unprocessable Entity - `user_email` or `comment` is missing, the content is invalid, or the body is not valid JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: 'param is missing or the value is empty or invalid: user_email'
+                comment_missing:
+                  summary: comment is missing or empty
+                  value:
+                    error: 'param is missing or the value is empty or invalid: comment'
+                content_not_string:
+                  summary: Content is not a string
+                  value:
+                    error: content must be a string.
+                content_blank:
+                  summary: Content is blank
+                  value:
+                    error: Content can't be blank
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: Unprocessable entity
+components:
+  parameters:
+    api_key_header:
+      in: header
+      name: X-Api-Key
+      description: Use the X-Api-Key header to provide your workspace API key. Refer to [Authentication](/api/authentication) for more information.
+      required: true
+      schema:
+        type: string
+        default: your-api-key
+    accept_header:
+      in: header
+      name: Accept
+      description: Specifies the expected response format. Must be set to `application/json` for proper API communication.
+      required: true
+      schema:
+        type: string
+        enum:
+          - application/json
+        default: application/json
+    project_sid_param:
+      in: path
+      name: project_sid
+      description: Unique identifier (`sid`) of the project. Refer to [Getting the project ID](/api/getting-project-id) for detailed instructions.
+      required: true
+      schema:
+        type: string
+        example: 82q78x3
+    page_number_param:
+      in: query
+      name: page_number
+      description: Page of results to retrieve, starting from 1. Defaults to 1 when omitted. A page past the last one returns an empty list.
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    page_size_param:
+      in: query
+      name: page_size
+      description: Number of results per page. Defaults to 30 when omitted. Values above 100 return 100 results per page.
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 30
+    message_sid_param:
+      in: path
+      name: message_sid
+      description: Unique identifier (`sid`) of the message. The List messages API returns it. It is also the last part of the message's URL in NeetoPlanner.
+      required: true
+      schema:
+        type: string
+        example: czuhw5u
+  schemas:
+    organization:
+      type: object
+      description: Workspace the API key belongs to.
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 28bdf8ef-c1f2-420b-941c-fc8ee6f8772d
+        name:
+          type: string
+          example: Spinkart
+    project:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: Unique identifier of the project. Use it in the paths of the section and task APIs.
+          example: 82q78x3
+        name:
+          type: string
+          example: Product launch
+        members_count:
+          type: integer
+          description: Number of members in the project.
+          example: 6
+        sections_count:
+          type: integer
+          description: Number of sections in the project, including archived and trashed sections.
+          example: 3
+        is_template:
+          type: boolean
+          description: Whether the project is a template.
+          example: false
+        is_trashed:
+          type: boolean
+          description: Whether the project is in the trash.
+          example: false
+        is_archived:
+          type: boolean
+          description: Whether the project is archived.
+          example: false
+    project_metadata:
+      type: object
+      properties:
+        organization:
+          $ref: '#/components/schemas/organization'
+        project:
+          $ref: '#/components/schemas/project'
+    author:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Oliver Smith
+        email:
+          type: string
+          format: email
+          nullable: true
+          example: oliver@example.com
+    message:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: Unique identifier of the message.
+          example: czuhw5u
+        title:
+          type: string
+          example: Launch notes
+        url:
+          type: string
+          description: Link to the message in NeetoPlanner. It uses your custom domain when one is set.
+          example: https://spinkart.neetoplanner.com/projects/82q78x3/message-board/czuhw5u
+        author:
+          description: Team member who posted the message.
+          allOf:
+            - $ref: '#/components/schemas/author'
+        message_board:
+          type: object
+          description: Message board the message is on.
+          nullable: true
+          properties:
+            sid:
+              type: string
+              example: cjeck52
+            name:
+              type: string
+              example: Messages
+        created_at:
+          type: string
+          format: date-time
+          example: '2026-12-18T07:17:57.267Z'
+        updated_at:
+          type: string
+          format: date-time
+          example: '2026-12-18T07:17:57.430Z'
+    pagination:
+      type: object
+      properties:
+        total_records:
+          type: integer
+          description: Total number of records.
+        total_pages:
+          type: integer
+          description: Total number of pages available.
+        current_page_number:
+          type: integer
+          description: Current page number.
+        page_size:
+          type: integer
+          description: Number of records per page.
+    message_list_response:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/project_metadata'
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/message'
+        pagination:
+          allOf:
+            - $ref: '#/components/schemas/pagination'
+          example:
+            total_records: 1
+            total_pages: 1
+            current_page_number: 1
+            page_size: 30
+    user_email:
+      type: string
+      format: email
+      description: |
+        Email of the team member this request acts for. NeetoPlanner records the change under this user and checks their role in the project. It must be an active team member of the workspace. Case and surrounding spaces are ignored.
+      example: oliver@example.com
+    create_message_request:
+      type: object
+      required:
+        - user_email
+        - message
+      properties:
+        user_email:
+          $ref: '#/components/schemas/user_email'
+        message:
+          type: object
+          required:
+            - title
+            - body
+          properties:
+            title:
+              type: string
+              description: Title of the message, as plain text.
+              example: Launch notes
+            body:
+              type: string
+              description: Body of the message. HTML is accepted.
+              example: <p>We shipped it.</p>
+            message_board_sid:
+              type: string
+              description: Message board to post on. It is the last part of the board's URL. Leave it out to post on the project's oldest message board.
+              example: cjeck52
+    message_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '#/components/schemas/project_metadata'
+        - $ref: '#/components/schemas/message'
+        - type: object
+          properties:
+            body:
+              type: string
+              description: Body of the message as HTML.
+              example: <p>We shipped it.</p>
+            archived_at:
+              type: string
+              format: date-time
+              description: When the message was archived, or `null`.
+              nullable: true
+              example: null
+    update_message_request:
+      type: object
+      required:
+        - user_email
+        - message
+      properties:
+        user_email:
+          $ref: '#/components/schemas/user_email'
+        message:
+          type: object
+          description: Send at least one of `title` and `body`.
+          properties:
+            title:
+              type: string
+              description: New title of the message, as plain text.
+              example: Launch notes
+            body:
+              type: string
+              description: New body of the message. It replaces the whole body. HTML is accepted.
+              example: <p>We shipped it.</p>
+            updated_at:
+              type: string
+              format: date-time
+              description: The `updated_at` of the message you read before editing. Required with `body`.
+              example: '2026-12-18T07:17:57.430Z'
+    comment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 5c0aa17f-e59d-4585-abe1-82503fd6d180
+        content:
+          type: string
+          description: Comment as HTML, or `null` when it has only attachments.
+          nullable: true
+          example: <p>Great work</p>
+        creator:
+          description: Who wrote the comment.
+          allOf:
+            - $ref: '#/components/schemas/author'
+        created_at:
+          type: string
+          format: date-time
+          example: '2026-12-18T07:17:57.482Z'
+        updated_at:
+          type: string
+          format: date-time
+          example: '2026-12-18T07:17:57.482Z'
+    comment_list_response:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/project_metadata'
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/comment'
+        pagination:
+          allOf:
+            - $ref: '#/components/schemas/pagination'
+          example:
+            total_records: 1
+            total_pages: 1
+            current_page_number: 1
+            page_size: 30
+    create_comment_request:
+      type: object
+      required:
+        - user_email
+        - comment
+      properties:
+        user_email:
+          $ref: '#/components/schemas/user_email'
+        comment:
+          type: object
+          required:
+            - content
+          properties:
+            content:
+              type: string
+              description: Comment text. HTML is accepted. It cannot be blank.
+              example: <p>Great work</p>
+    comment_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '#/components/schemas/project_metadata'
+        - $ref: '#/components/schemas/comment'
+  responses:
+    unauthorized_response:
+      description: Unauthorized - The API key is missing, invalid, expired, from another workspace, or from another Neeto product
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+          examples:
+            invalid_api_key:
+              summary: Missing or invalid API key
+              value:
+                error: Could not authenticate, invalid API Key
+            placeholder_api_key:
+              summary: API key left as your-api-key
+              value:
+                error: Your API key is currently set to 'your-api-key'. Please generate a new API key from the admin panel and try again. For detailed instructions on how to create a new API key, see https://help.neetoplanner.com/articles/api-keys.
+            wrong_product_api_key:
+              summary: API key from another Neeto product
+              value:
+                error: You are using an API key created in NeetoKb. Please go to the NeetoPlanner application and generate a new API key that should start with NPLANNER.
+    forbidden_response:
+      description: Forbidden - The team member in `user_email` is not allowed to make this change in the project
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Access denied. You are not authorized to perform this action.

@@ -191,7 +191,7 @@ Suggestion: You do not have permission to perform this action.
 | --- | --- |
 | 401 | The saved session expired. Run `neetoplanner login` again. See `API error (401)` under [Common errors](#common-errors). |
 | 403 | You are not a member of the project, or your role in the project does not allow the change. The CLI acts as you, so it cannot do more than you can in the app. |
-| 404 | The project SID, section SID, or task handle does not exist in this workspace. Check it, and check `--subdomain`. `sections create` and `tasks create` also return 404 when the project is archived or trashed, and `tasks create` does when the section is. |
+| 404 | The project SID, section SID, message SID, or task handle does not exist in this workspace. Check it, and check `--subdomain`. `sections create`, `tasks create`, `messages create`, and `messages comments create` also return 404 when the project is archived or trashed, and `tasks create` does when the section is. |
 | 422 | A value is missing or invalid. The message names the problem. |
 
 Common messages from `tasks create` and `tasks update`:

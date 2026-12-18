@@ -1,12 +1,13 @@
 ---
 title: "NeetoPlanner CLI"
-description: "Manage projects, sections, and tasks from your terminal."
+description: "Manage projects, sections, tasks, and messages from your terminal."
 ---
 
 The **NeetoPlanner CLI** (`neetoplanner`) lets you manage NeetoPlanner from your
-terminal. It covers the projects, sections, and tasks endpoints of the
+terminal. It covers the projects, sections, tasks, and messages endpoints of the
 [REST API](/api/introduction): list projects; list, show, and create sections;
-and list, show, create, update, and complete tasks. It runs on macOS, Linux, and
+list, show, create, update, and complete tasks; and list, show, post, update,
+and comment on messages. It runs on macOS, Linux, and
 Windows, and its source is on
 [GitHub](https://github.com/neetozone/neeto-planner-cli).
 
@@ -42,9 +43,10 @@ Claude or Cursor, then describe the task in plain language.
 | [Projects](/cli-reference/projects) | `projects list` |
 | [Sections](/cli-reference/sections) | `sections list`, `sections show`, `sections create` |
 | [Tasks](/cli-reference/tasks) | `tasks list`, `tasks show`, `tasks create`, `tasks update`, `tasks done` |
+| [Messages](/cli-reference/messages) | `messages list`, `messages show`, `messages create`, `messages update`, `messages comments list`, `messages comments create` |
 | [Config](/cli-reference/config) | `config set`, `config get`, and `config unset` for the default project |
 
-Section and task commands work in one project at a time. Pass the project's SID
+Section, task, and message commands work in one project at a time. Pass the project's SID
 with `--project`, or save a default once:
 
 ```bash
@@ -61,10 +63,10 @@ To complete a task, run `tasks done <handle>`.
 ## CLI vs MCP: which should I use?
 
 NeetoPlanner's [MCP server](https://www.neeto.com/neetoplanner/mcp) reaches
-everything the CLI does - projects, sections, and tasks - and more. Only MCP
+everything the CLI does - projects, sections, tasks, and messages - and more. Only MCP
 finds projects and tasks by name, reads a task's subtasks, changes a task's
 description or subtasks after the task is created, moves a task to another
-section, reads and adds comments, edits your own comments, and lists a
+section, reads and adds task comments, edits your own task comments, and lists a
 project's members.
 Otherwise neither one can do more than the other, so choose on how the work
 reaches NeetoPlanner.

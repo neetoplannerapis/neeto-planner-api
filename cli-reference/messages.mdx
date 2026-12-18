@@ -1,0 +1,185 @@
+---
+title: "Messages"
+description: "List, show, post, update, and comment on the messages of a project's message boards."
+---
+
+import MessagesListFlags from '/snippets/cli/messages/list.mdx'
+import MessagesShowFlags from '/snippets/cli/messages/show.mdx'
+import MessagesCreateFlags from '/snippets/cli/messages/create.mdx'
+import MessagesUpdateFlags from '/snippets/cli/messages/update.mdx'
+import MessagesCommentsListFlags from '/snippets/cli/messages/comments/list.mdx'
+import MessagesCommentsCreateFlags from '/snippets/cli/messages/comments/create.mdx'
+
+A message, also called a write-up, is a post on one of a project's message
+boards. For fields and response details, see [List messages](/api/messages/list),
+[Get message](/api/messages/get), [Create message](/api/messages/create), and
+[Update message](/api/messages/update) in the API reference.
+
+## Choose the project
+
+Every command on this page works inside one project. The CLI takes the project
+SID from the first of these that is set:
+
+1. The `--project` flag.
+2. The `NEETOPLANNER_PROJECT` environment variable.
+3. The default you saved for the workspace with
+   `neetoplanner config set default-project <sid>`.
+
+`--project` takes a project SID, such as `k4w9x2p`, not a project name. Run
+`neetoplanner projects list` to find it (see [Projects](/cli-reference/projects)).
+If none of the three is set, the command stops with:
+
+```text
+No project specified. Pass --project, set NEETOPLANNER_PROJECT, or run:
+  neetoplanner config set default-project <sid>
+```
+
+A SID that matches no project fails with `API error (404): Project does not exist.`
+See [Config](/cli-reference/config) to save a default.
+
+These commands act as you, so you must be a member of the project.
+
+## List messages
+
+This command lists the messages of a project, newest first, 30 to a page. `ls`
+is an alias for `list`. Archived and trashed messages are left out, and so are the
+messages on an archived or trashed message board.
+
+```bash
+neetoplanner messages list
+neetoplanner messages list --project k4w9x2p --board cjeck52
+```
+
+<MessagesListFlags />
+
+A project can have several message boards. `--board` takes a board's SID, which
+is the last part of the board's URL.
+
+```json Sample output (--json)
+{
+  "data": [
+    {
+      "sid": "czuhw5u",
+      "title": "Launch notes",
+      "url": "https://acme.neetoplanner.com/projects/k4w9x2p/message-board/czuhw5u",
+      "author": {
+        "name": "Oliver Smith",
+        "email": "oliver@example.com"
+      },
+      "message_board": {
+        "sid": "cjeck52",
+        "name": "Messages"
+      },
+      "created_at": "2026-12-18T07:17:57.267Z",
+      "updated_at": "2026-12-18T07:17:57.430Z"
+    }
+  ],
+  "breadcrumbs": [
+    {
+      "label": "Show message",
+      "command": "neetoplanner messages show <sid> --project k4w9x2p"
+    }
+  ],
+  "pagination": {
+    "total_records": 1,
+    "total_pages": 1,
+    "current_page_number": 1,
+    "page_size": 30
+  }
+}
+```
+
+## Show a message
+
+This command shows one message with its body, as HTML.
+
+```bash
+neetoplanner messages show czuhw5u --project k4w9x2p
+```
+
+**Required arguments:**
+
+- `<sid>` - Message SID (from `messages list`)
+
+<MessagesShowFlags />
+
+## Post a message
+
+This command posts a message on a message board and notifies the project members
+according to their preferences.
+
+```bash
+neetoplanner messages create "Launch notes" --body "<p>We shipped it.</p>" --project k4w9x2p
+neetoplanner messages create "Launch notes" --body-file notes.html --project k4w9x2p
+cat notes.html | neetoplanner messages create "Launch notes" --body-file - --project k4w9x2p
+```
+
+**Required arguments:**
+
+- `<title>` - Message title. Quote it if it contains spaces.
+
+<MessagesCreateFlags />
+
+Pass the body with either `--body` or `--body-file`. Both take HTML. Without
+`--board`, the message goes on the project's oldest message board. The project
+must be active.
+
+<Warning>
+  Every successful call posts another message, including a retry of a call that
+  already succeeded. Run `neetoplanner messages list` before you retry.
+</Warning>
+
+With `--quiet` the command prints only the new message's SID.
+
+## Update a message
+
+This command changes a message's title or body. Only its author and the
+project's admins can update it.
+
+```bash
+neetoplanner messages update czuhw5u --title "Launch notes, week 2" --project k4w9x2p
+neetoplanner messages update czuhw5u --body-file notes.html --updated-at 2026-12-18T07:17:57.430Z --project k4w9x2p
+```
+
+**Required arguments:**
+
+- `<sid>` - Message SID (from `messages list`)
+
+<MessagesUpdateFlags />
+
+Fields you leave out keep their value. A new body replaces the whole body, so
+start from the current one, which `messages show` prints. Pass that message's
+`updated_at` with `--updated-at`; it is required with a new body. If the message
+changed since you read it, the command fails with an `API error (409)`: show the
+message again and redo your edit.
+
+## List comments
+
+This command lists the comments on a message, oldest first, 30 to a page.
+
+```bash
+neetoplanner messages comments list czuhw5u --project k4w9x2p
+```
+
+**Required arguments:**
+
+- `<message-sid>` - Message SID (from `messages list`)
+
+<MessagesCommentsListFlags />
+
+## Add a comment
+
+This command adds a comment to a message. The content can be HTML.
+
+```bash
+neetoplanner messages comments create czuhw5u "Great work" --project k4w9x2p
+```
+
+**Required arguments:**
+
+- `<message-sid>` - Message SID (from `messages list`)
+- `<content>` - Comment text. Quote it if it contains spaces.
+
+<MessagesCommentsCreateFlags />
+
+Every successful call adds another comment, including a retry.

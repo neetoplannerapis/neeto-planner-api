@@ -1,0 +1,231 @@
+# Message sid path parameter
+message_sid_param:
+  in: path
+  name: message_sid
+  description: Unique identifier (`sid`) of the message. The List messages API returns it. It is also the last part of the message's URL in NeetoPlanner.
+  required: true
+  schema:
+    type: string
+    example: "czuhw5u"
+
+components:
+  schemas:
+    # Person who wrote a message or a comment
+    author:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "Oliver Smith"
+        email:
+          type: string
+          format: email
+          nullable: true
+          example: "oliver@example.com"
+
+    # Message object structure
+    message:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: Unique identifier of the message.
+          example: "czuhw5u"
+        title:
+          type: string
+          example: "Launch notes"
+        url:
+          type: string
+          description: Link to the message in NeetoPlanner. It uses your custom domain when one is set.
+          example: "https://spinkart.neetoplanner.com/projects/82q78x3/message-board/czuhw5u"
+        author:
+          description: Team member who posted the message.
+          allOf:
+            - $ref: '#/components/schemas/author'
+        message_board:
+          type: object
+          description: Message board the message is on.
+          nullable: true
+          properties:
+            sid:
+              type: string
+              example: "cjeck52"
+            name:
+              type: string
+              example: "Messages"
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-12-18T07:17:57.267Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2026-12-18T07:17:57.430Z"
+
+    # Message list response structure
+    message_list_response:
+      type: object
+      properties:
+        metadata:
+          $ref: '../schemas/project.yaml#/components/schemas/project_metadata'
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/message'
+        pagination:
+          allOf:
+            - $ref: '../schemas/common.yaml#/components/schemas/pagination'
+          example:
+            total_records: 1
+            total_pages: 1
+            current_page_number: 1
+            page_size: 30
+
+    # Message details response structure
+    message_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '../schemas/project.yaml#/components/schemas/project_metadata'
+        - $ref: '#/components/schemas/message'
+        - type: object
+          properties:
+            body:
+              type: string
+              description: Body of the message as HTML.
+              example: "<p>We shipped it.</p>"
+            archived_at:
+              type: string
+              format: date-time
+              description: When the message was archived, or `null`.
+              nullable: true
+              example: null
+
+    # Create message request structure
+    create_message_request:
+      type: object
+      required:
+        - user_email
+        - message
+      properties:
+        user_email:
+          $ref: '../schemas/common.yaml#/user_email'
+        message:
+          type: object
+          required:
+            - title
+            - body
+          properties:
+            title:
+              type: string
+              description: Title of the message, as plain text.
+              example: "Launch notes"
+            body:
+              type: string
+              description: Body of the message. HTML is accepted.
+              example: "<p>We shipped it.</p>"
+            message_board_sid:
+              type: string
+              description: Message board to post on. It is the last part of the board's URL. Leave it out to post on the project's oldest message board.
+              example: "cjeck52"
+
+    # Update message request structure
+    update_message_request:
+      type: object
+      required:
+        - user_email
+        - message
+      properties:
+        user_email:
+          $ref: '../schemas/common.yaml#/user_email'
+        message:
+          type: object
+          description: Send at least one of `title` and `body`.
+          properties:
+            title:
+              type: string
+              description: New title of the message, as plain text.
+              example: "Launch notes"
+            body:
+              type: string
+              description: New body of the message. It replaces the whole body. HTML is accepted.
+              example: "<p>We shipped it.</p>"
+            updated_at:
+              type: string
+              format: date-time
+              description: The `updated_at` of the message you read before editing. Required with `body`.
+              example: "2026-12-18T07:17:57.430Z"
+
+    # Comment object structure
+    comment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "5c0aa17f-e59d-4585-abe1-82503fd6d180"
+        content:
+          type: string
+          description: Comment as HTML, or `null` when it has only attachments.
+          nullable: true
+          example: "<p>Great work</p>"
+        creator:
+          description: Who wrote the comment.
+          allOf:
+            - $ref: '#/components/schemas/author'
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-12-18T07:17:57.482Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2026-12-18T07:17:57.482Z"
+
+    # Comment list response structure
+    comment_list_response:
+      type: object
+      properties:
+        metadata:
+          $ref: '../schemas/project.yaml#/components/schemas/project_metadata'
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/comment'
+        pagination:
+          allOf:
+            - $ref: '../schemas/common.yaml#/components/schemas/pagination'
+          example:
+            total_records: 1
+            total_pages: 1
+            current_page_number: 1
+            page_size: 30
+
+    # Create comment response structure
+    comment_response:
+      allOf:
+        - type: object
+          properties:
+            metadata:
+              $ref: '../schemas/project.yaml#/components/schemas/project_metadata'
+        - $ref: '#/components/schemas/comment'
+
+    # Create comment request structure
+    create_comment_request:
+      type: object
+      required:
+        - user_email
+        - comment
+      properties:
+        user_email:
+          $ref: '../schemas/common.yaml#/user_email'
+        comment:
+          type: object
+          required:
+            - content
+          properties:
+            content:
+              type: string
+              description: Comment text. HTML is accepted. It cannot be blank.
+              example: "<p>Great work</p>"

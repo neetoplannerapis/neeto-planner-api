@@ -38,6 +38,148 @@
     ]
   },
   {
+    "command": "neetoplanner messages",
+    "description": "Manage message board messages (write-ups)",
+    "subcommands": [
+      {
+        "command": "neetoplanner messages comments",
+        "description": "Manage comments on a message",
+        "subcommands": [
+          {
+            "command": "neetoplanner messages comments create",
+            "description": "Add a comment to a message",
+            "flags": [
+              {
+                "name": "project",
+                "type": "string",
+                "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+              }
+            ]
+          },
+          {
+            "command": "neetoplanner messages comments list",
+            "description": "List comments on a message",
+            "flags": [
+              {
+                "name": "page",
+                "type": "int",
+                "default": "0",
+                "description": "Page number"
+              },
+              {
+                "name": "page-size",
+                "type": "int",
+                "default": "0",
+                "description": "Items per page (max 100)"
+              },
+              {
+                "name": "project",
+                "type": "string",
+                "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "command": "neetoplanner messages create",
+        "description": "Post a message on a project's message board",
+        "flags": [
+          {
+            "name": "board",
+            "type": "string",
+            "description": "Message board SID, the last part of its URL (defaults to the project's oldest message board)"
+          },
+          {
+            "name": "body",
+            "type": "string",
+            "description": "Message body; HTML is accepted"
+          },
+          {
+            "name": "body-file",
+            "type": "string",
+            "description": "File to read the message body from (- for standard input)"
+          },
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          }
+        ]
+      },
+      {
+        "command": "neetoplanner messages list",
+        "description": "List messages in a project",
+        "flags": [
+          {
+            "name": "board",
+            "type": "string",
+            "description": "Only messages on this message board (SID, the last part of its URL)"
+          },
+          {
+            "name": "page",
+            "type": "int",
+            "default": "0",
+            "description": "Page number"
+          },
+          {
+            "name": "page-size",
+            "type": "int",
+            "default": "0",
+            "description": "Items per page (max 100)"
+          },
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          }
+        ]
+      },
+      {
+        "command": "neetoplanner messages show",
+        "description": "Show a message and its body",
+        "flags": [
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          }
+        ]
+      },
+      {
+        "command": "neetoplanner messages update",
+        "description": "Update a message's title or body",
+        "flags": [
+          {
+            "name": "body",
+            "type": "string",
+            "description": "Message body; HTML is accepted"
+          },
+          {
+            "name": "body-file",
+            "type": "string",
+            "description": "File to read the message body from (- for standard input)"
+          },
+          {
+            "name": "project",
+            "type": "string",
+            "description": "Project SID (defaults to NEETOPLANNER_PROJECT or the saved default)"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "description": "New title"
+          },
+          {
+            "name": "updated-at",
+            "type": "string",
+            "description": "The updated_at of the copy you edited, from messages show; required with a new body"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "command": "neetoplanner projects",
     "description": "Manage projects",
     "subcommands": [

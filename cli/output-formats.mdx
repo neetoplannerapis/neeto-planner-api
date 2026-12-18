@@ -17,8 +17,8 @@ yourself.
 
 If more than one is set, the precedence is `--toon`, then `--quiet`, then
 `--json`, then pretty. The exception is commands that print one identifier or
-a message (`sections create`, `tasks create`, `login`, `logout`, and `whoami`),
-where `--quiet` wins over `--toon`.
+a message (`sections create`, `tasks create`, `messages create`, `messages update`,
+`messages comments create`, `login`, `logout`, and `whoami`), where `--quiet` wins over `--toon`.
 
 ## Global flags
 
@@ -131,10 +131,10 @@ Page 1 of 1 (2 total records)
     IS ARCHIVED     No
 ```
 
-On `projects list`, `sections list`, `sections show`, and `tasks list`, `-v` is
-short for `--verbose`, and the flag also prints the response's `metadata` block
-after the records: the workspace, and the project for section and task
-commands. That block is printed in the same format as the records, so leave
+On `projects list`, `sections list`, `sections show`, `tasks list`,
+`messages list`, and `messages comments list`, `-v` is short for `--verbose`, and the flag also prints the response's `metadata` block
+after the records: the workspace, and the project for section, task,
+and message commands. That block is printed in the same format as the records, so leave
 `--verbose` off when a script parses the output.
 
 ## JSON
@@ -183,7 +183,7 @@ neetoplanner sections list --project k4w9x2p --json
 
 | Key | Contents |
 | --- | --- |
-| `data` | For list commands, the array of records. For `sections show`, `sections create`, `tasks show`, `tasks create`, `tasks update`, and `tasks done`, the whole API response, including its `metadata` block. |
+| `data` | For list commands, the array of records. For `sections show`, `sections create`, `tasks show`, `tasks create`, `tasks update`, `tasks done`, `messages show`, `messages create`, `messages update`, and `messages comments create`, the whole API response, including its `metadata` block. |
 | `breadcrumbs` | Related commands to run next. Omitted when there are none. |
 | `pagination` | Present only on list commands. |
 
@@ -212,7 +212,9 @@ For commands that return a single result, `--quiet` prints:
 | --- | --- |
 | `sections create` | The new section's SID |
 | `tasks create` | The new task's `id`, a UUID |
-| `sections show`, `tasks show`, `tasks update`, and `tasks done` | The whole API response, as compact JSON |
+| `messages create` and `messages update` | The message's SID |
+| `messages comments create` | The new comment's `id`, a UUID |
+| `sections show`, `tasks show`, `tasks update`, `tasks done`, and `messages show` | The whole API response, as compact JSON |
 | `login`, `logout`, and `whoami` | `success` |
 
 Create commands print just an identifier, which makes it easy to capture:

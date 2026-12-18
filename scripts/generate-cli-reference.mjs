@@ -83,6 +83,7 @@ const groupToPage = {
   "neetoplanner projects": "/cli-reference/projects",
   "neetoplanner sections": "/cli-reference/sections",
   "neetoplanner tasks": "/cli-reference/tasks",
+  "neetoplanner messages": "/cli-reference/messages",
   "neetoplanner config": "/cli-reference/config",
 };
 const utilityPage = "/cli-reference/utility";

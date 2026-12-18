@@ -1,0 +1,413 @@
+openapi: 3.0.3
+info:
+  title: NeetoPlanner Messages APIs
+  version: 1.0.0
+
+servers:
+  $ref: "../schemas/common.yaml#/v1_servers"
+
+tags:
+  - name: Messages
+    description: APIs to read and post messages (write-ups) on a project's message boards, and their comments.
+
+paths:
+  /projects/{project_sid}/messages:
+    get:
+      summary: List messages
+      tags:
+        - Messages
+      description: >
+        Lists the messages on the message boards of a project, newest first, without
+        their bodies. Archived and trashed messages are left out, and so are the messages
+        on an archived or trashed message board.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+        - in: query
+          name: message_board_sid
+          description: Only messages on this message board. It is the last part of the board's URL. Omit it to list the messages of every board in the project.
+          required: false
+          schema:
+            type: string
+            example: "cjeck52"
+        - $ref: "../schemas/common.yaml#/page_number_param"
+        - $ref: "../schemas/common.yaml#/page_size_param"
+      responses:
+        "200":
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/message.yaml#/components/schemas/message_list_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "404":
+          description: Not Found - The project or the message board does not exist
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                message_board_not_found:
+                  summary: Message board not found
+                  value:
+                    error: "Message board does not exist."
+
+    post:
+      summary: Create a message
+      tags:
+        - Messages
+      description: >
+        Posts a message on a message board of an active project and notifies the
+        project members according to their preferences. The request acts for the team
+        member in `user_email`, who must be a member of the project. In a template,
+        they need the Manage templates permission instead. Every successful request
+        posts another message, so check the list before you retry one.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/message.yaml#/components/schemas/create_message_request"
+      responses:
+        "201":
+          description: Created - Message posted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/message.yaml#/components/schemas/message_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "403":
+          $ref: "../schemas/common.yaml#/forbidden_response"
+        "404":
+          description: Not Found - The project does not exist or is archived or trashed, the message board does not exist, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                message_board_not_found:
+                  summary: Message board not found
+                  value:
+                    error: "Message board does not exist."
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: "User does not exist."
+        "422":
+          description: Unprocessable Entity - `user_email` or `message` is missing, a value is invalid, or the body is not valid JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: "param is missing or the value is empty or invalid: user_email"
+                message_missing:
+                  summary: message is missing or empty
+                  value:
+                    error: "param is missing or the value is empty or invalid: message"
+                value_not_string:
+                  summary: A value is not a string
+                  value:
+                    error: "title must be a string."
+                body_blank:
+                  summary: Body is missing or blank
+                  value:
+                    error: "Body can't be blank"
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: "Unprocessable entity"
+
+  /projects/{project_sid}/messages/{message_sid}:
+    get:
+      summary: Get message details
+      tags:
+        - Messages
+      description: >
+        Returns a message with its body. You can get archived messages too, but not
+        trashed ones.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+        - $ref: "../schemas/message.yaml#/message_sid_param"
+      responses:
+        "200":
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/message.yaml#/components/schemas/message_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "404":
+          description: Not Found - The project or the message does not exist
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                message_not_found:
+                  summary: Message not found
+                  value:
+                    error: "Message does not exist."
+
+    patch:
+      summary: Update a message
+      tags:
+        - Messages
+      description: >
+        Updates the title or the body of a message. Only the fields you send change,
+        and a new body replaces the whole body. To send a new body, also send the
+        `updated_at` of the message you read. If the message changed since then, the
+        request fails with a 409: get the message again and redo your edit. The request acts for the team member
+        in `user_email`, who must be a member of the project and either the author of
+        the message or a Project admin. The `PUT` method works too.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+        - $ref: "../schemas/message.yaml#/message_sid_param"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/message.yaml#/components/schemas/update_message_request"
+      responses:
+        "200":
+          description: OK - Message updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/message.yaml#/components/schemas/message_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "403":
+          $ref: "../schemas/common.yaml#/forbidden_response"
+        "404":
+          description: Not Found - The project or the message does not exist, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                message_not_found:
+                  summary: Message not found
+                  value:
+                    error: "Message does not exist."
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: "User does not exist."
+        "409":
+          description: Conflict - The message has changed since the `updated_at` you sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "This message has changed since you read it. Read it again and retry with its current updated_at."
+        "422":
+          description: Unprocessable Entity - `user_email` is missing, no field to change was sent, a value is invalid, or the body is not valid JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: "param is missing or the value is empty or invalid: user_email"
+                message_missing:
+                  summary: message is missing or has no field to change
+                  value:
+                    error: "param is missing or the value is empty or invalid: message"
+                value_not_string:
+                  summary: A value is not a string
+                  value:
+                    error: "title must be a string."
+                updated_at_missing:
+                  summary: body is sent without updated_at
+                  value:
+                    error: "Pass the updated_at of the message you read to replace its body."
+                title_blank:
+                  summary: Title is blank
+                  value:
+                    error: "Title can't be blank"
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: "Unprocessable entity"
+
+  /projects/{project_sid}/messages/{message_sid}/comments:
+    get:
+      summary: List message comments
+      tags:
+        - Messages
+      description: >
+        Lists the comments on a message, oldest first.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+        - $ref: "../schemas/message.yaml#/message_sid_param"
+        - $ref: "../schemas/common.yaml#/page_number_param"
+        - $ref: "../schemas/common.yaml#/page_size_param"
+      responses:
+        "200":
+          description: OK - Request succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/message.yaml#/components/schemas/comment_list_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "404":
+          description: Not Found - The project or the message does not exist
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                message_not_found:
+                  summary: Message not found
+                  value:
+                    error: "Message does not exist."
+
+    post:
+      summary: Create a message comment
+      tags:
+        - Messages
+      description: >
+        Adds a comment to a message in an active project. The request acts for the team
+        member in `user_email`, who must be a member of the project. In a template,
+        they need the Manage templates permission instead. Every successful request
+        adds another comment.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/project.yaml#/project_sid_param"
+        - $ref: "../schemas/message.yaml#/message_sid_param"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/message.yaml#/components/schemas/create_comment_request"
+      responses:
+        "201":
+          description: Created - Comment added successfully
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/message.yaml#/components/schemas/comment_response"
+        "401":
+          $ref: "../schemas/common.yaml#/unauthorized_response"
+        "403":
+          $ref: "../schemas/common.yaml#/forbidden_response"
+        "404":
+          description: Not Found - The project does not exist or is archived or trashed, the message does not exist, or no active team member has the email in `user_email`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                project_not_found:
+                  summary: Project not found
+                  value:
+                    error: "Project does not exist."
+                message_not_found:
+                  summary: Message not found
+                  value:
+                    error: "Message does not exist."
+                user_not_found:
+                  summary: Team member not found
+                  value:
+                    error: "User does not exist."
+        "422":
+          description: Unprocessable Entity - `user_email` or `comment` is missing, the content is invalid, or the body is not valid JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              examples:
+                user_email_missing:
+                  summary: user_email is missing or empty
+                  value:
+                    error: "param is missing or the value is empty or invalid: user_email"
+                comment_missing:
+                  summary: comment is missing or empty
+                  value:
+                    error: "param is missing or the value is empty or invalid: comment"
+                content_not_string:
+                  summary: Content is not a string
+                  value:
+                    error: "content must be a string."
+                content_blank:
+                  summary: Content is blank
+                  value:
+                    error: "Content can't be blank"
+                invalid_json:
+                  summary: Body is not valid JSON
+                  value:
+                    error: "Unprocessable entity"

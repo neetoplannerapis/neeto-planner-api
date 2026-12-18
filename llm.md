@@ -10,7 +10,7 @@
 
 4. **Generated output must be committed with its source.** After OpenAPI edits, check in `docs/`, `schemas/` and `bundled/`. After CLI catalog edits, check in `snippets/cli/**` and `cli-reference/overview.mdx`.
 
-5. **Projects, sections and tasks use `v1_servers`.** NeetoPlanner's own endpoints are under `/api/external/v1`, so their specs in `docs/` reference `../schemas/common.yaml#/v1_servers`. The team members endpoints come from neeto-commons and are under `/api/external/v2` (`#/servers`).
+5. **Projects, sections, tasks and messages use `v1_servers`.** NeetoPlanner's own endpoints are under `/api/external/v1`, so their specs in `docs/` reference `../schemas/common.yaml#/v1_servers`. The team members endpoints come from neeto-commons and are under `/api/external/v2` (`#/servers`).
 
 ## CLI Documentation Rules
 
